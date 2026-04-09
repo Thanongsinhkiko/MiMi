@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiMi Membership</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#FDF8F4;color:#1A1210;min-height:100vh;}
+#login-screen{min-height:100vh;background:#1A1210;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo .bowl{font-size:52px;}
+.login-logo h1{font-size:28px;color:#fff;font-weight:700;margin-top:8px;}
+.login-logo p{color:#A89080;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.staff-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:320px;}
+.staff-card{background:#2A1F1A;border:2px solid #3A2D26;border-radius:14px;padding:20px 12px;text-align:center;cursor:pointer;}
+.staff-card .si{font-size:32px;margin-bottom:8px;}
+.staff-card .sn{color:#fff;font-size:14px;font-weight:600;}
+.staff-card .sr{color:#A89080;font-size:11px;margin-top:3px;}
+.pin-box{background:#2A1F1A;border-radius:16px;padding:24px;width:100%;max-width:280px;text-align:center;}
+.pin-box h3{color:#fff;font-size:16px;margin-bottom:4px;}
+.pin-box p{color:#A89080;font-size:12px;margin-bottom:16px;}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:20px;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid #A89080;}
+.pin-dot.filled{background:#E8821A;border-color:#E8821A;}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.pin-btn{background:#3A2D26;border:none;border-radius:10px;color:#fff;font-size:22px;font-weight:600;padding:16px;cursor:pointer;}
+.pin-err{color:#ff4444;font-size:13px;margin-top:10px;min-height:20px;}
+.back-lnk{color:#A89080;font-size:13px;cursor:pointer;margin-top:14px;text-decoration:underline;}
+#app{display:none;}
+.topbar{background:#1A1210;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.tb-brand{display:flex;align-items:center;gap:10px;}
+.tb-icon{width:36px;height:36px;background:#E8821A;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.tb-name{color:#fff;font-size:16px;font-weight:700;}
+.tb-staff{color:#A89080;font-size:11px;}
+.tb-right{display:flex;align-items:center;gap:8px;}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#555;}
+.sync-dot.ok{background:#2D7A4F;}
+.sync-lbl{color:#A89080;font-size:11px;}
+.logout-btn{background:#3A2D26;border:none;color:#A89080;font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer;}
+.nav{background:#fff;border-bottom:1px solid #EDE0D8;display:flex;overflow-x:auto;}
+.nav::-webkit-scrollbar{display:none;}
+.ntab{padding:13px 14px;font-size:13px;font-weight:500;color:#6B5E58;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;}
+.ntab.active{color:#E8821A;border-bottom-color:#E8821A;}
+.section{display:none;padding:16px;max-width:600px;margin:0 auto;}
+.section.active{display:block;}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #EDE0D8;}
+.card-title{font-size:12px;font-weight:600;color:#6B5E58;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat-card{background:#fff;border-radius:12px;padding:14px;border:1px solid #EDE0D8;text-align:center;}
+.stat-num{font-size:28px;font-weight:700;color:#E8821A;}
+.stat-lbl{font-size:11px;color:#6B5E58;margin-top:2px;}
+.mem-card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #EDE0D8;}
+.mem-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.mem-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0;}
+.mem-av.royal{background:#5B0EA6;}
+.mem-av.standard{background:#E8821A;}
+.mem-info{flex:1;}
+.mem-name{font-size:15px;font-weight:600;}
+.mem-sub{font-size:12px;color:#6B5E58;margin-top:2px;}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+.badge.royal{background:#F3E8FF;color:#5B0EA6;}
+.badge.standard{background:#FFF3E0;color:#C46A0A;}
+.badge.active{background:#E8F5EE;color:#2D7A4F;}
+.mem-stats{display:flex;gap:8px;}
+.mem-stat{background:#FDF8F4;border-radius:8px;padding:6px 10px;text-align:center;flex:1;}
+.mem-stat-val{font-size:14px;font-weight:700;}
+.mem-stat-lbl{font-size:10px;color:#6B5E58;margin-top:1px;}
+.mem-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.btn{border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;}
+.btn-or{background:#E8821A;color:#fff;}
+.btn-ro{background:#5B0EA6;color:#fff;}
+.btn-gn{background:#2D7A4F;color:#fff;}
+.btn-lt{background:#FDF8F4;color:#1A1210;border:1px solid #EDE0D8;}
+.btn-rd{background:#FFF0F0;color:#D0021B;border:1px solid #FFCDD2;}
+.btn-wa{background:#25D366;color:#fff;}
+.btn-full{width:100%;padding:13px;font-size:14px;border-radius:10px;margin-top:6px;}
+.btn-sm{padding:6px 10px;font-size:11px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:600;color:#6B5E58;margin-bottom:5px;display:block;}
+.form-input{width:100%;padding:11px 12px;border:1px solid #EDE0D8;border-radius:9px;font-size:14px;font-family:inherit;background:#fff;color:#1A1210;}
+.form-select{width:100%;padding:11px 12px;border:1px solid #EDE0D8;border-radius:9px;font-size:14px;font-family:inherit;background:#fff;}
+.search-bar{display:flex;gap:8px;margin-bottom:14px;}
+.search-input{flex:1;padding:10px 12px;border:1px solid #EDE0D8;border-radius:9px;font-size:14px;font-family:inherit;background:#fff;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:20px;}
+.modal-close{float:right;background:#FDF8F4;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:18px;}
+.txn-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EDE0D8;}
+.txn-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:#FDF8F4;}
+.txn-info{flex:1;}
+.txn-name{font-size:13px;font-weight:600;}
+.txn-note{font-size:11px;color:#6B5E58;}
+.txn-meta{text-align:right;}
+.txn-date{font-size:11px;color:#6B5E58;}
+.conn-bar{padding:12px;border-radius:10px;font-size:13px;margin-bottom:14px;}
+.conn-bar.ok{background:#E8F5EE;color:#2D7A4F;}
+.conn-bar.none{background:#FFF3E0;color:#E65100;}
+.empty{text-align:center;padding:40px 20px;color:#6B5E58;}
+.page-header{margin-bottom:16px;}
+.page-title{font-size:20px;font-weight:700;}
+.page-sub{font-size:13px;color:#6B5E58;margin-top:2px;}
+.divider{height:1px;background:#EDE0D8;margin:12px 0;}
+.renew-warn{background:#FFF3E0;border:1px solid #FFB74D;border-radius:10px;padding:10px 14px;font-size:12px;color:#E65100;margin-bottom:8px;}
+.radio-group{display:flex;gap:8px;margin-bottom:4px;}
+.radio-opt{flex:1;border:2px solid #EDE0D8;border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;}
+.radio-opt.sel{border-color:#E8821A;background:#FFF3E0;}
+.radio-opt.sel.royal{border-color:#5B0EA6;background:#F3E8FF;}
+.wa-member{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EDE0D8;}
+.log-item{padding:8px 0;border-bottom:1px solid #EDE0D8;font-size:12px;}
+.log-action{font-weight:600;}
+.log-meta{color:#6B5E58;margin-top:2px;}
+.staff-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EDE0D8;}
+.staff-av{width:40px;height:40px;border-radius:50%;background:#E8821A;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;}
+.staff-av.owner{background:#5B0EA6;}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1A1210;color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;}
+.mem-photo{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.del-card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #EDE0D8;}
+.del-status{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.del-status.pending{background:#FFF3E0;color:#E65100;}
+.del-status.delivering{background:#E3F2FD;color:#1565C0;}
+.del-status.delivered{background:#E8F5EE;color:#2D7A4F;}
+.del-status.cancelled{background:#FFF0F0;color:#D0021B;}
+.pay-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.proof-thumb{width:60px;height:60px;object-fit:cover;border-radius:8px;border:1px solid #EDE0D8;cursor:pointer;}
+.photo-upload-box{border:2px dashed #EDE0D8;border-radius:10px;padding:16px;text-align:center;cursor:pointer;color:#6B5E58;font-size:13px;}
+.photo-upload-box:hover{border-color:#E8821A;color:#E8821A;}
+.prod-card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #EDE0D8;}
+.prod-img{width:60px;height:60px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid #EDE0D8;}
+.prod-img-ph{width:60px;height:60px;border-radius:10px;background:#FDF8F4;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;border:1px solid #EDE0D8;}
+.cat-pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;background:#FDF8F4;color:#6B5E58;border:1px solid #EDE0D8;}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-logo">
+    <div class="bowl">🍜</div>
+    <h1>ລະບົບສະມາຊິກ ມີ່ມີ່</h1>
+    <p>ເຂົ້າສູ່ລະບົບພະນັກງານ</p>
+  </div>
+  <div id="step1" style="width:100%;max-width:320px;">
+    <div class="staff-grid" id="staff-grid"></div>
+    <div id="first-time-hint" style="display:none;margin-top:16px;background:#2A1F1A;border:1px solid #E8821A;border-radius:12px;padding:14px;text-align:center;">
+      <div style="color:#E8821A;font-size:12px;font-weight:700;margin-bottom:8px;">🔑 ກົດບັດ ແລ້ວໃສ່ PIN ທີ່ສະແດງ</div>
+      <div style="color:#A89080;font-size:11px;">ເຂົ້າລະບົບດ້ວຍ 👑 Owner ແລ້ວໄປ Staff tab ເພື່ອປ່ຽນ PIN</div>
+    </div>
+  </div>
+  <div id="step2" style="display:none;width:100%;max-width:280px;">
+    <div class="pin-box">
+      <h3 id="pin-name"></h3>
+      <p>ໃສ່ລະຫັດ PIN 4 ຕົວເລກ</p>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div>
+        <div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-pad">
+        <button class="pin-btn" onclick="pp('1')">1</button><button class="pin-btn" onclick="pp('2')">2</button><button class="pin-btn" onclick="pp('3')">3</button>
+        <button class="pin-btn" onclick="pp('4')">4</button><button class="pin-btn" onclick="pp('5')">5</button><button class="pin-btn" onclick="pp('6')">6</button>
+        <button class="pin-btn" onclick="pp('7')">7</button><button class="pin-btn" onclick="pp('8')">8</button><button class="pin-btn" onclick="pp('9')">9</button>
+        <button class="pin-btn" onclick="pe()">✕</button><button class="pin-btn" onclick="pp('0')">0</button><button class="pin-btn" onclick="pd()">⌫</button>
+      </div>
+      <div class="pin-err" id="pin-err"></div>
+      <div id="pin-hint" style="display:none;margin-top:8px;background:#2A1F1A;border-radius:8px;padding:8px 12px;font-size:12px;color:#E8821A;text-align:center;"></div>
+    </div>
+    <div class="back-lnk" onclick="backToStaff()">← ກັບຄືນ</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="tb-brand">
+      <div class="tb-icon">🍜</div>
+      <div><div class="tb-name">ມີ່ມີ່</div><div class="tb-staff" id="tb-staff"></div></div>
+    </div>
+    <div class="tb-right">
+      <div class="sync-dot" id="sync-dot"></div>
+      <div class="sync-lbl" id="sync-lbl">ໂລກອ</div>
+      <button class="logout-btn" onclick="doLogout()">ອອກຈາກລະບົບ</button>
+    </div>
+  </div>
+  <div class="nav" id="nav"></div>
+
+  <div class="section" id="sec-home">
+    <div class="page-header"><div class="page-title">📊 ພາບລວມ</div><div class="page-sub" id="dash-date"></div></div>
+    <div class="stat-grid" id="stats"></div>
+    <div class="card"><div class="card-title">⚠️ ໃກ້ຮອດກຳນົດຕໍ່ອາຍຸ</div><div id="renewals"></div></div>
+    <div class="card"><div class="card-title">🕐 ລ່າສຸດ</div><div id="recent"></div></div>
+  </div>
+  <div class="section" id="sec-royal">
+    <div class="page-header"><div class="page-title">👑 ສະມາຊິກ Royal</div></div>
+    <div class="search-bar"><input class="search-input" id="royal-search" placeholder="🔍 ຄົ້ນຫາ..." oninput="renderRoyal()"><button class="btn btn-or" onclick="openAdd('royal')">+ ເພີ່ມ</button></div>
+    <div id="royal-list"></div>
+  </div>
+  <div class="section" id="sec-standard">
+    <div class="page-header"><div class="page-title">⭐ ສະມາຊິກ Standard</div></div>
+    <div class="search-bar"><input class="search-input" id="std-search" placeholder="🔍 ຄົ້ນຫາ..." oninput="renderStd()"><button class="btn btn-or" onclick="openAdd('standard')">+ ເພີ່ມ</button></div>
+    <div id="std-list"></div>
+  </div>
+  <div class="section" id="sec-history">
+    <div class="page-header"><div class="page-title">📋 ປະຫວັດທຸລະກຳ</div></div>
+    <div id="txn-list"></div>
+  </div>
+  <div class="section" id="sec-bulkwa">
+    <div class="page-header"><div class="page-title">📱 ສົ່ງ WhatsApp</div></div>
+    <div class="card">
+      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">💬 ແມ່ແບບຕອບຄຳຖາມ <button class="btn btn-or btn-sm" onclick="toggleAddQA()">+ ເພີ່ມ</button></div>
+      <div style="font-size:11px;color:#6B5E58;margin-bottom:10px;">ບັນທຶກຂໍ້ຄວາມຕອບສຳເລັດຮູບ. ກົດ <b>ໃຊ້</b> ເພື່ອໂຫຼດເຂົ້າກ່ອງຂໍ້ຄວາມ.</div>
+      <div id="qa-add-form" style="display:none;margin-bottom:12px;background:#FDF8F4;border-radius:10px;padding:12px;">
+        <div class="form-group"><label class="form-label">ໝວດໝູ່</label><select class="form-select" id="qa-cat"><option value="General">💬 ທົ່ວໄປ</option><option value="Membership">🎫 ສະມາຊິກ</option><option value="Food">🍜 ອາຫານ</option><option value="Promotions">🎉 ໂປຣໂມຊັ່ນ</option></select></div>
+        <div class="form-group"><label class="form-label">ຄຳຖາມ / ຫົວຂໍ້</label><input class="form-input" id="qa-q" placeholder="ເຊັ່ນ: ຄ່າສະມາຊິກເທົ່າໃດ?"></div>
+        <div class="form-group"><label class="form-label">ຄຳຕອບ / ແມ່ແບບ</label><textarea class="form-input" id="qa-a" rows="3" placeholder="ພິມຂໍ້ຄວາມຕອບ... ໃຊ້ {name} ສຳລັບຊື່ລູກຄ້າ"></textarea></div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-lt btn-sm" onclick="toggleAddQA()">ຍົກເລີກ</button><button class="btn btn-or" style="flex:1;" onclick="addQA()">💾 ບັນທຶກ</button></div>
+      </div>
+      <div id="qa-cat-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+      <div id="qa-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">ຂໍ້ຄວາມ</div>
+      <div class="form-group"><textarea class="form-input" id="wa-msg" rows="4" placeholder="ຂໍ້ຄວາມ... {name} = ຊື່ສະມາຊິກ"></textarea></div>
+      <button class="btn btn-wa btn-full" onclick="sendBulk()">📤 ສົ່ງໃຫ້ທີ່ເລືອກ</button>
+    </div>
+    <div class="card">
+      <div class="card-title">ເລືອກສະມາຊິກ</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="btn btn-lt btn-sm" onclick="selAll(true)">ທັງໝົດ</button>
+        <button class="btn btn-lt btn-sm" onclick="selAll(false)">ຍົກເລີກ</button>
+        <button class="btn btn-lt btn-sm" onclick="selRoyal()">Royal ເທົ່ານັ້ນ</button>
+      </div>
+      <div id="wa-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔍 ວິເຄາະ ແລະ ຕອບລູກຄ້າ</div>
+      <div style="font-size:11px;color:#6B5E58;margin-bottom:10px;">ວາງຂໍ້ຄວາມລູກຄ້າ → ເລືອກຄຳຕອບ → ເລືອກລູກຄ້າ → ສົ່ງ.</div>
+
+      <div class="form-group"><label class="form-label">1️⃣ ວາງຂໍ້ຄວາມຈາກລູກຄ້າ</label><textarea class="form-input" id="analyze-msg" rows="3" placeholder="ວາງຂໍ້ຄວາມທີ່ລູກຄ້າສົ່ງມາ..."></textarea></div>
+      <button class="btn btn-or btn-full" onclick="analyzeReply()">🔍 ວິເຄາະ ແລະ ແນະນຳຄຳຕອບ</button>
+      <div id="analyze-result" style="margin-top:12px;"></div>
+
+      <div id="reply-composer" style="display:none;margin-top:14px;border-top:1px solid #EDE0D8;padding-top:14px;">
+        <div class="form-group"><label class="form-label">2️⃣ ແກ້ໄຂຄຳຕອບກ່ອນສົ່ງ</label><textarea class="form-input" id="reply-text" rows="4"></textarea></div>
+        <div class="form-group">
+          <label class="form-label">3️⃣ ເລືອກລູກຄ້າທີ່ຈະສົ່ງ</label>
+          <input class="form-input" id="reply-search" placeholder="ຄົ້ນຫາດ້ວຍຊື່ ຫຼື ເບີໂທ..." oninput="searchReplyMember()" style="margin-bottom:6px;">
+          <div style="font-size:11px;color:#6B5E58;margin-bottom:4px;">🕐 ລູກຄ້າລ່າສຸດ:</div>
+          <div id="recent-members" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+          <div id="reply-member-list" style="max-height:180px;overflow-y:auto;"></div>
+          <div id="reply-selected" style="display:none;margin-top:8px;background:#E8F5EE;border-radius:8px;padding:10px;font-size:13px;"></div>
+        </div>
+        <button class="btn btn-wa btn-full" onclick="sendDirectReply()">📤 ສົ່ງຜ່ານ WhatsApp</button>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="sec-delivery">
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;">
+      <div><div class="page-title">🚚 ສົ່ງເຄື່ອງ</div></div>
+      <button class="btn btn-or" onclick="openNewOrder()">+ ສ້າງອໍເດີ</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🔎 ຕົວກອງ</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><label class="form-label">ສະຖານະ</label><select class="form-select" id="df-status" onchange="renderDelivery()"><option value="">ທັງໝົດ</option><option value="pending">⏳ ລໍຖ້າ</option><option value="delivering">🛵 ກຳລັງສົ່ງ</option><option value="delivered">✅ ສົ່ງແລ້ວ</option><option value="cancelled">❌ ຍົກເລີກ</option></select></div>
+        <div><label class="form-label">ວັນທີ</label><input class="form-input" id="df-date" type="date" onchange="renderDelivery()"></div>
+      </div>
+      <input class="form-input" id="df-search" placeholder="🔍 ຄົ້ນຫາຊື່ລູກຄ້າ..." oninput="renderDelivery()" style="margin-top:8px;">
+    </div>
+    <div class="card" id="del-summary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;"></div>
+    <div id="del-list"></div>
+    <div class="card" style="margin-top:8px;">
+      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">📋 ລາຍງານປະຈຳວັນ <button class="btn btn-lt btn-sm" onclick="openDailyReport()">ເປີດລາຍງານ</button></div>
+      <div style="font-size:12px;color:#6B5E58;">ສຳລັບຜູ້ຈັດການປິດຍອດປະຈຳວັນ</div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-report">
+    <div class="page-header"><div class="page-title">📈 ລາຍງານ</div></div>
+    <!-- Category selector cards -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;" id="report-cat-grid">
+      <div class="card" onclick="setReportCat('summary')" id="rcat-summary" style="cursor:pointer;text-align:center;padding:16px;border:2px solid #E8821A;background:#FFF8F0;">
+        <div style="font-size:28px;">📊</div><div style="font-size:13px;font-weight:700;margin-top:6px;">ສະຫຼຸບທົ່ວໄປ</div><div style="font-size:11px;color:#6B5E58;">Overview</div>
+      </div>
+      <div class="card" onclick="setReportCat('members')" id="rcat-members" style="cursor:pointer;text-align:center;padding:16px;">
+        <div style="font-size:28px;">👥</div><div style="font-size:13px;font-weight:700;margin-top:6px;">ສະມາຊິກ</div><div style="font-size:11px;color:#6B5E58;">Members</div>
+      </div>
+      <div class="card" onclick="setReportCat('revenue')" id="rcat-revenue" style="cursor:pointer;text-align:center;padding:16px;">
+        <div style="font-size:28px;">💰</div><div style="font-size:13px;font-weight:700;margin-top:6px;">ລາຍໄດ້</div><div style="font-size:11px;color:#6B5E58;">Revenue</div>
+      </div>
+      <div class="card" onclick="setReportCat('delivery')" id="rcat-delivery" style="cursor:pointer;text-align:center;padding:16px;">
+        <div style="font-size:28px;">🚚</div><div style="font-size:13px;font-weight:700;margin-top:6px;">ສົ່ງເຄື່ອງ</div><div style="font-size:11px;color:#6B5E58;">Delivery</div>
+      </div>
+      <div class="card" onclick="setReportCat('products')" id="rcat-products" style="cursor:pointer;text-align:center;padding:16px;">
+        <div style="font-size:28px;">📦</div><div style="font-size:13px;font-weight:700;margin-top:6px;">ສິນຄ້າ</div><div style="font-size:11px;color:#6B5E58;">Products</div>
+      </div>
+      <div class="card" onclick="setReportCat('staff')" id="rcat-staff" style="cursor:pointer;text-align:center;padding:16px;">
+        <div style="font-size:28px;">👤</div><div style="font-size:13px;font-weight:700;margin-top:6px;">ພະນັກງານ</div><div style="font-size:11px;color:#6B5E58;">Staff Activity</div>
+      </div>
+    </div>
+    <!-- Sub-report content area -->
+    <div id="report-content"></div>
+  </div>
+
+  <div class="section" id="sec-staff">
+    <div class="page-header"><div class="page-title">👥 ພະນັກງານ</div></div>
+    <div class="card"><div class="card-title">ລາຍຊື່ພະນັກງານ</div><div id="staff-list"></div><button class="btn btn-or btn-full" onclick="openAddStaff()">+ ເພີ່ມພະນັກງານ</button></div>
+    <div class="card"><div class="card-title">📋 ບັນທຶກກິດຈະກຳ</div><div id="act-log"></div></div>
+  </div>
+  <div class="section" id="sec-setup">
+    <div class="page-header"><div class="page-title">⚙️ ຕັ້ງຄ່າ</div></div>
+    <div class="card">
+      <div class="card-title">📊 ສະຫຼຸບທຸລະກິດ</div>
+      <div id="setup-totals" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+    </div>
+    <div id="conn-bar"></div>
+    <div class="card">
+      <div class="card-title">☁️ Google Sheets Sync</div>
+      <div class="form-group"><label class="form-label">Web App URL</label><input class="form-input" id="sheet-url" placeholder="ວາງ URL ຂອງ Web App ທີ່ນີ້..."></div>
+      <div class="form-group"><label class="form-label">🔑 Sync Password</label><input class="form-input" id="sheet-key" type="password" placeholder="ລະຫັດລັບ sync..."></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-lt" style="flex:1;" onclick="testConn()">🔍 ທົດສອບ</button>
+        <button class="btn btn-gn" style="flex:1;" onclick="saveConn()">✅ ເຊື່ອມຕໍ່</button>
+      </div>
+      <div class="divider"></div>
+      <button class="btn btn-or btn-full" onclick="syncNow()">🔄 ຊິ້ງຂໍ້ມູນ</button>
+    </div>
+    <div class="card"><div class="card-title">📊 ສົ່ງອອກ</div><button class="btn btn-lt btn-full" onclick="exportData()">📥 ສົ່ງອອກ CSV</button></div>
+    <div class="card"><div class="card-title">⚠️ ລຶບຂໍ້ມູນ</div><button class="btn btn-rd btn-full" onclick="clearAll()">🗑️ ລຶບຂໍ້ມູນທັງໝົດ</button></div>
+  </div>
+  <div class="section" id="sec-products">
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;">
+      <div><div class="page-title">🛒 ສິນຄ້າ / ບໍລິການ</div></div>
+      <button class="btn btn-or" onclick="openAddProduct()">+ ເພີ່ມ</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🔎 ຕົວກອງ</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div><label class="form-label">ໝວດໝູ່</label><select class="form-select" id="pf-cat" onchange="renderProducts()"><option value="">ທັງໝົດ</option></select></div>
+        <div><label class="form-label">ປະເພດ</label><select class="form-select" id="pf-type" onchange="renderProducts()"><option value="">ທັງໝົດ</option><option value="product">📦 ສິນຄ້າ</option><option value="service">🛠️ ບໍລິການ</option></select></div>
+      </div>
+      <input class="form-input" id="pf-search" placeholder="🔍 ຄົ້ນຫາຊື່ / ລະຫັດ..." oninput="renderProducts()">
+    </div>
+    <div class="card" id="prod-summary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;"></div>
+    <div id="prod-list"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-member">
+  <div class="modal">
+    <button class="modal-close" onclick="closeM('modal-member')">✕</button>
+    <div class="modal-title" id="mm-title">Add Member</div>
+    <div class="form-group">
+      <label class="form-label">Plan</label>
+      <div class="radio-group">
+        <div class="radio-opt" id="opt-royal" onclick="setPlan('royal')"><div style="font-size:22px;">👑</div><div style="font-size:13px;font-weight:600;">Royal</div><div style="font-size:10px;color:#6B5E58;">1,000,000 LAK</div></div>
+        <div class="radio-opt" id="opt-std" onclick="setPlan('standard')"><div style="font-size:22px;">⭐</div><div style="font-size:13px;font-weight:600;">Standard</div><div style="font-size:10px;color:#6B5E58;">Free</div></div>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">First Name *</label><input class="form-input" id="m-fn" placeholder="e.g. ສົມພອນ"></div>
+    <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="m-ln"></div>
+    <div class="form-group"><label class="form-label">Nickname</label><input class="form-input" id="m-nk"></div>
+    <div class="form-group"><label class="form-label">Phone *</label><input class="form-input" id="m-ph" type="tel" placeholder="020 xxxx xxxx"></div>
+    <div class="form-group"><label class="form-label">Birthday</label><input class="form-input" id="m-bd" type="date"></div>
+    <div class="form-group"><label class="form-label">ເພດ</label><select class="form-select" id="m-gd"><option value="">-- ເລືອກ --</option><option value="ຊາຍ">👨 ຊາຍ</option><option value="ຍິງ">👩 ຍິງ</option><option value="ອື່ນໆ">🧑 ອື່ນໆ</option></select></div>
+    <div class="form-group"><label class="form-label">Occupation</label><input class="form-input" id="m-oc" placeholder="e.g. Teacher, Business, Doctor..."></div>
+    <div class="form-group" id="bal-group" style="display:none;"><label class="form-label">Opening Deposit (LAK)</label><input class="form-input" id="m-bal" type="number" value="1000000"></div>
+    <div class="divider"></div>
+    <div class="form-group">
+      <label class="form-label">📷 ຮູບໂປຣໄຟລ໌ລູກຄ້າ</label>
+      <label class="photo-upload-box" for="m-photo-inp">ກົດເພື່ອອັບໂຫຼດຮູບ</label>
+      <input type="file" id="m-photo-inp" accept="image/*" style="display:none" onchange="previewPhoto('m-photo-inp','m-photo-prev','m-photo-data')">
+      <img id="m-photo-prev" src="" style="display:none;width:80px;height:80px;border-radius:50%;object-fit:cover;margin-top:8px;border:2px solid #E8821A;">
+      <input type="hidden" id="m-photo-data">
+    </div>
+    <div class="form-group">
+      <label class="form-label">🏠 ຮູບເຮືອນ / ທີ່ຢູ່ລູກຄ້າ</label>
+      <div class="photo-upload-box" onclick="document.getElementById('m-house-inp').click()">ກົດເພື່ອອັບໂຫຼດຮູບເຮືອນ</div>
+      <input type="file" id="m-house-inp" accept="image/*" style="display:none" onchange="previewPhoto('m-house-inp','m-house-prev','m-house-data')">
+      <img id="m-house-prev" src="" style="display:none;width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin-top:8px;">
+      <input type="hidden" id="m-house-data">
+    </div>
+    <div class="form-group">
+      <label class="form-label">📍 ທີ່ຢູ່ / ສະຖານທີ່</label>
+      <input class="form-input" id="m-addr" placeholder="ຊື່ຖະໜົນ, ບ້ານ, ເມືອງ...">
+      <input class="form-input" id="m-map-url" placeholder="Google Maps URL (e.g. https://www.google.com/maps?q=..)">
+      <div style="display:flex;gap:8px;margin-top:8px;">      
+        <button type="button" class="btn btn-lt btn-sm" style="flex:1;" onclick="getMyLocation()">📍 ໃຊ້ GPS</button>
+        <button type="button" class="btn btn-or btn-sm" style="flex:1;" onclick="applyMapUrl()">🌐 ປ້ອນເລີ່ມໄປຈາກ URL</button>
+      </div>
+      <input type="hidden" id="m-lat">
+      <input type="hidden" id="m-lng">
+      <div id="m-loc-preview" style="font-size:11px;color:#2D7A4F;margin-top:4px;"></div>
+    </div>
+    <input type="hidden" id="m-eid">
+    <button class="btn btn-or btn-full" onclick="saveMember()">✅ Save</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-action">
+  <div class="modal">
+    <button class="modal-close" onclick="closeM('modal-action')">✕</button>
+    <div class="modal-title" id="ma-title"></div>
+    <div id="ma-body"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-spend">
+  <div class="modal">
+    <button class="modal-close" onclick="closeM('modal-spend')">✕</button>
+    <div class="modal-title" id="sp-title"></div>
+    <div id="sp-body"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-map">
+  <div class="modal" style="padding:0;overflow:hidden;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#1A1210;">
+      <div style="color:#fff;font-weight:600;font-size:15px;" id="map-title">📍 ທີ່ຕັ້ງລູກຄ້າ</div>
+      <button onclick="closeM('modal-map')" style="background:#3A2D26;border:none;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:16px;">✕</button>
+    </div>
+    <div id="map-address" style="padding:10px 16px;font-size:13px;color:#6B5E58;background:#FDF8F4;border-bottom:1px solid #EDE0D8;"></div>
+    <a id="map-preview-link" href="#" target="_blank" style="display:block;">
+      <img id="map-preview-img" src="" style="width:100%;height:220px;object-fit:cover;display:block;">
+    </a>
+    <div style="padding:10px 12px;background:#fff;border-top:1px solid #EDE0D8;font-size:11px;color:#A89080;text-align:center;">ກົດຮູບ ຫຼື ປຸ່ມດ້ານລຸ່ມເພື່ອເປີດໃນ Google Maps</div>
+    <div style="padding:12px;display:flex;gap:8px;">
+      <a id="map-open-link" href="#" target="_blank" style="flex:1;text-align:center;" class="btn btn-or btn-full">🗺️ Google Maps</a>
+      <a id="map-nav-link" href="#" target="_blank" style="flex:1;text-align:center;" class="btn btn-gn btn-full">🧭 ນຳທາງ</a>
+      <a id="map-wa-link" href="#" target="_blank" style="flex:1;text-align:center;" class="btn btn-wa btn-full">📱 WA</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-order">
+  <div class="modal">
+    <button class="modal-close" onclick="closeM('modal-order')">✕</button>
+    <div class="modal-title" id="mo-title">🚚 ສ້າງອໍເດີສົ່ງ</div>
+    <div class="form-group">
+      <label class="form-label">ລູກຄ້າ *</label>
+      <input class="form-input" id="mo-search" placeholder="ຄົ້ນຫາຊື່ / ເບີໂທ..." oninput="searchOrderMember()">
+      <div id="mo-member-list" style="max-height:140px;overflow-y:auto;border:1px solid #EDE0D8;border-radius:8px;margin-top:4px;display:none;"></div>
+      <div id="mo-member-sel" style="display:none;background:#E8F5EE;border-radius:8px;padding:10px;font-size:13px;margin-top:6px;"></div>
+    </div>
+    <div class="form-group"><label class="form-label">📦 ລາຍການອໍເດີ</label><textarea class="form-input" id="mo-items" rows="3" placeholder="ລາຍລະອຽດສິນຄ້າ..."></textarea></div>
+    <div class="form-group"><label class="form-label">💰 ລາຄາລວມ (LAK) *</label><input class="form-input" id="mo-total" type="number" placeholder="0" oninput="calcOrderSplit()"></div>
+    <div class="form-group">
+      <label class="form-label">💳 ວິທີຈ່າຍ</label>
+      <div class="radio-group">
+        <div class="radio-opt" id="pay-cash-opt" onclick="setPayMode('cash')"><div style="font-size:20px;">💵</div><div style="font-size:12px;font-weight:600;">ເງິນສົດ</div></div>
+        <div class="radio-opt" id="pay-transfer-opt" onclick="setPayMode('transfer')"><div style="font-size:20px;">📲</div><div style="font-size:12px;font-weight:600;">ໂອນ</div></div>
+        <div class="radio-opt" id="pay-split-opt" onclick="setPayMode('split')"><div style="font-size:20px;">🔀</div><div style="font-size:12px;font-weight:600;">ປົນກັນ</div></div>
+      </div>
+    </div>
+    <div id="pay-split-fields" style="display:none;">
+      <div class="pay-row"><label class="form-label" style="width:100px;margin:0;">💵 ສົດ (LAK)</label><input class="form-input" id="mo-cash" type="number" placeholder="0" oninput="calcOrderSplit()"></div>
+      <div class="pay-row"><label class="form-label" style="width:100px;margin:0;">📲 ໂອນ (LAK)</label><input class="form-input" id="mo-transfer" type="number" placeholder="0" oninput="calcOrderSplit()"></div>
+      <div id="mo-split-check" style="font-size:12px;margin-bottom:8px;"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">📸 ຫຼັກຖານການຈ່າຍ (ໂອນ)</label>
+      <label class="photo-upload-box" for="mo-proof-inp">ກົດເພື່ອອັບໂຫຼດ</label>
+      <input type="file" id="mo-proof-inp" accept="image/*" style="display:none" onchange="previewPhoto('mo-proof-inp','mo-proof-prev','mo-proof-data')">
+      <img id="mo-proof-prev" src="" style="display:none;width:100%;max-height:140px;object-fit:cover;border-radius:8px;margin-top:8px;">
+      <input type="hidden" id="mo-proof-data">
+    </div>
+    <div class="form-group"><label class="form-label">📍 ທີ່ຢູ່ສົ່ງ</label><input class="form-input" id="mo-addr" placeholder="ທີ່ຢູ່ສົ່ງ..."></div>
+    <div class="form-group"><label class="form-label">📝 ໝາຍເຫດ</label><input class="form-input" id="mo-note" placeholder="ໝາຍເຫດ..."></div>
+    <input type="hidden" id="mo-eid">
+    <input type="hidden" id="mo-pay-mode" value="cash">
+    <input type="hidden" id="mo-member-id">
+    <button class="btn btn-or btn-full" onclick="saveOrder()">✅ ບັນທຶກອໍເດີ</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-daily">
+  <div class="modal">
+    <button class="modal-close" onclick="closeM('modal-daily')">✕</button>
+    <div class="modal-title">📋 ລາຍງານປະຈຳວັນ</div>
+    <div class="form-group"><label class="form-label">ເລືອກວັນທີ</label><input class="form-input" id="dr-date" type="date" onchange="renderDailyReport()"></div>
+    <div id="dr-body"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-staff">
+  <div class="modal">
+    <button class="modal-close" onclick="closeM('modal-staff')">✕</button>
+    <div class="modal-title" id="ms-title">Add Staff</div>
+    <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="s-nm"></div>
+    <div class="form-group">
+      <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;">Role <button type="button" class="btn btn-lt btn-sm" onclick="toggleAddRole()">+ ໝວດໃໝ່</button></label>
+      <select class="form-select" id="s-rl"></select>
+      <div id="role-add-form" style="display:none;margin-top:6px;">
+        <input class="form-input" id="s-newrole" placeholder="ຊື່ຕຳແໜ່ງ (e.g. Waiter, Delivery)" style="margin-bottom:6px;">
+        <div style="display:flex;gap:6px;"><button class="btn btn-lt btn-sm" onclick="toggleAddRole()">ຍົກເລີກ</button><button class="btn btn-or" style="flex:1;" onclick="addRole()">ເພີ່ມຕຳແໜ່ງ</button></div>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">4-digit PIN</label><input class="form-input" id="s-pn" type="password" maxlength="4"></div>
+    <input type="hidden" id="s-eid">
+    <button class="btn btn-or btn-full" onclick="saveStaff()">✅ Save</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-product">
+  <div class="modal">
+    <button class="modal-close" onclick="closeM('modal-product')">✕</button>
+    <div class="modal-title" id="mp-title">ເພີ່ມສິນຄ້າ</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group"><label class="form-label">ລະຫັດສິນຄ້າ *</label><input class="form-input" id="p-code" placeholder="e.g. PRD001"></div>
+      <div class="form-group"><label class="form-label">ປະເພດ</label><select class="form-select" id="p-type"><option value="product">📦 ສິນຄ້າ</option><option value="service">🛠️ ບໍລິການ</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">ຊື່ສິນຄ້າ / ບໍລິການ *</label><input class="form-input" id="p-name" placeholder="ຊື່ສິນຄ້າ..."></div>
+    <div class="form-group">
+      <label class="form-label" style="display:flex;align-items:center;gap:8px;">ໝວດໝູ່ <button type="button" class="btn btn-lt btn-sm" onclick="toggleAddProdCat()">+ ໝວດໃໝ່</button></label>
+      <select class="form-select" id="p-cat"></select>
+      <div id="prod-cat-add" style="display:none;margin-top:6px;flex;gap:6px;">
+        <input class="form-input" id="p-newcat" placeholder="ຊື່ໝວດໃໝ່..." style="margin-bottom:6px;">
+        <button class="btn btn-or btn-sm" onclick="addProdCat()">ເພີ່ມໝວດ</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group"><label class="form-label">ຫົວໜ່ວຍ</label><select class="form-select" id="p-unit"><option value="ຊິ້ນ">ຊິ້ນ (Piece)</option><option value="ຂວດ">ຂວດ (Bottle)</option><option value="ເຊດ">ເຊດ (Set)</option><option value="ກິໂລ">ກິໂລ (kg)</option><option value="ລິດ">ລິດ (Liter)</option><option value="ຖ້ວຍ">ຖ້ວຍ (Bowl)</option><option value="ອັນ">ອັນ (Unit)</option></select></div>
+      <div class="form-group"><label class="form-label">ຈຳນວນ Stock</label><input class="form-input" id="p-stock" type="number" placeholder="0" value="0" min="0"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group"><label class="form-label">ລາຄາຕົ້ນທຶນ (LAK)</label><input class="form-input" id="p-cost" type="number" placeholder="0" min="0"></div>
+      <div class="form-group"><label class="form-label">ລາຄາຂາຍ (LAK)</label><input class="form-input" id="p-price" type="number" placeholder="0" min="0"></div>
+    </div>
+    <div class="form-group"><label class="form-label">ລາຍລະອຽດ</label><textarea class="form-input" id="p-desc" rows="2" placeholder="ລາຍລະອຽດສິນຄ້າ..."></textarea></div>
+    <div class="form-group"><label class="form-label">ສະຖານະ</label><select class="form-select" id="p-status"><option value="active">✅ ໃຊ້ງານ</option><option value="inactive">❌ ປິດ</option></select></div>
+    <div class="form-group">
+      <label class="form-label">📷 ຮູບສິນຄ້າ</label>
+      <label class="photo-upload-box" for="p-photo-inp">ກົດເພື່ອອັບໂຫຼດຮູບ</label>
+      <input type="file" id="p-photo-inp" accept="image/*" style="display:none" onchange="previewPhoto('p-photo-inp','p-photo-prev','p-photo-data')">
+      <img id="p-photo-prev" src="" style="display:none;width:80px;height:80px;border-radius:10px;object-fit:cover;margin-top:8px;border:2px solid #E8821A;">
+      <input type="hidden" id="p-photo-data">
+    </div>
+    <input type="hidden" id="p-eid">
+    <button class="btn btn-or btn-full" onclick="saveProduct()">✅ ບັນທຶກ</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var M=JSON.parse(localStorage.getItem('mm_m')||'[]');
+var T=JSON.parse(localStorage.getItem('mm_t')||'[]');
+var S=JSON.parse(localStorage.getItem('mm_s')||'null');
+var L=JSON.parse(localStorage.getItem('mm_l')||'[]');
+var URL2=localStorage.getItem('mm_url')||'';
+var QA=JSON.parse(localStorage.getItem('mm_qa')||'[]');
+var DEL=JSON.parse(localStorage.getItem('mm_del')||'[]');
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function saveQA(){localStorage.setItem('mm_qa',JSON.stringify(QA));}
+function saveDEL(){localStorage.setItem('mm_del',JSON.stringify(DEL));}
+var CU=null,LT=null,PIN='',PLAN='royal';
+if(!S){S=[{id:'s1',name:'Owner',role:'owner',pin:'1234',emoji:'👑'},{id:'s2',name:'Cashier 1',role:'cashier',pin:'0000',emoji:'😊'}];sd();}
+function sd(){localStorage.setItem('mm_m',JSON.stringify(M));localStorage.setItem('mm_t',JSON.stringify(T));localStorage.setItem('mm_s',JSON.stringify(S));localStorage.setItem('mm_l',JSON.stringify(L));}
+function td(){return new Date().toISOString().slice(0,10);}
+function ns(){return new Date().toLocaleString('en-GB');}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
+function lg(a){L.unshift({id:uid(),action:a,staff:CU?CU.name:'?',time:ns()});if(L.length>200)L=L.slice(0,200);sd();}
+function isDefaultPin(s){return(s.id==='s1'&&s.pin==='1234')||(s.id==='s2'&&s.pin==='0000');}
+function initLogin(){
+  var g=document.getElementById('staff-grid');
+  var anyDefault=S.some(function(s){return isDefaultPin(s);});
+  g.innerHTML=S.map(function(s){
+    var roleLabel=typeof getRoleLabel==='function'?getRoleLabel(s.role):(s.role||'Staff');
+    var pinHint=isDefaultPin(s)?'<div style="font-size:10px;color:#E8821A;margin-top:4px;font-weight:700;">PIN: '+s.pin+'</div>':'';
+    return'<div class="staff-card" onclick="sel(\''+s.id+'\')"><div class="si">'+(s.emoji||'😊')+'</div><div class="sn">'+s.name+'</div><div class="sr">'+roleLabel+'</div>'+pinHint+'</div>';
+  }).join('');
+  var hint=document.getElementById('first-time-hint');
+  if(hint)hint.style.display=anyDefault?'block':'none';
+}
+function sel(id){LT=null;for(var i=0;i<S.length;i++){if(S[i].id===id){LT=S[i];break;}}if(!LT)return;document.getElementById('step1').style.display='none';document.getElementById('step2').style.display='block';document.getElementById('pin-name').textContent=(LT.emoji||'')+' '+LT.name;PIN='';ud();document.getElementById('pin-err').textContent='';var isDefault=(LT.id==='s1'&&LT.pin==='1234')||(LT.id==='s2'&&LT.pin==='0000');var ph=document.getElementById('pin-hint');if(ph){if(isDefault){ph.style.display='block';ph.textContent='🔑 Default PIN: '+(LT.id==='s1'?'1234':'0000');}else{ph.style.display='none';}}}
+function backToStaff(){document.getElementById('step1').style.display='block';document.getElementById('step2').style.display='none';LT=null;PIN='';}
+function pp(d){if(PIN.length>=4)return;PIN+=d;ud();if(PIN.length===4)setTimeout(cp,100);}
+function pd(){PIN=PIN.slice(0,-1);ud();}
+function pe(){PIN='';ud();}
+document.addEventListener('keydown',function(e){if(document.getElementById('step2').style.display==='none')return;if(e.key>='0'&&e.key<='9'){pp(e.key);}else if(e.code>='Numpad0'&&e.code<='Numpad9'){pp(e.key);}else if(e.key==='Backspace'){pd();}else if(e.key==='Escape'){pe();}});
+function ud(){var dots=document.querySelectorAll('.pin-dot');for(var i=0;i<dots.length;i++){if(i<PIN.length)dots[i].classList.add('filled');else dots[i].classList.remove('filled');}}
+function cp(){if(!LT)return;if(PIN===LT.pin){CU=LT;document.getElementById('login-screen').style.display='none';document.getElementById('app').style.display='block';document.getElementById('tb-staff').textContent=(CU.emoji||'')+' '+CU.name;buildNav();showTab('home');if(URL2)autoLoad();}else{document.getElementById('pin-err').textContent='❌ Wrong PIN';PIN='';ud();setTimeout(function(){document.getElementById('pin-err').textContent='';},1500);}}
+function doLogout(){CU=null;PIN='';LT=null;document.getElementById('app').style.display='none';document.getElementById('login-screen').style.display='flex';document.getElementById('step1').style.display='block';document.getElementById('step2').style.display='none';initLogin();}
+function getSyncKey(){return localStorage.getItem('mm_sync_key')||'';}
+function autoLoad(){var key=getSyncKey();if(!URL2||!key)return;setSS('ok','Loading...');fetch(URL2+'?action=getAll&key='+encodeURIComponent(key)).then(function(r){return r.json();}).then(function(d){if(d.error){setSS('','❌ '+d.error);return;}if(d.members&&Array.isArray(d.members))M=d.members;if(d.txns&&Array.isArray(d.txns))T=d.txns;if(d.del&&Array.isArray(d.del))DEL=d.del;if(d.prod&&Array.isArray(d.prod))PROD=d.prod;if(d.staff&&Array.isArray(d.staff)&&d.staff.length>0)S=d.staff;if(d.qa&&Array.isArray(d.qa))QA=d.qa;if(d.logs&&Array.isArray(d.logs))L=d.logs;sd();saveDEL();savePROD();saveQA();setSS('ok','✅ Synced');renderDash();renderRoyal();renderStd();initLogin();}).catch(function(){setSS('','Offline');});}
+function setSS(c,l){document.getElementById('sync-dot').className='sync-dot'+(c?' '+c:'');document.getElementById('sync-lbl').textContent=l;}
+var TABS=[{id:'home',label:'🏠 Home',roles:['owner','cashier']},{id:'royal',label:'👑 Royal',roles:['owner','cashier']},{id:'standard',label:'⭐ Standard',roles:['owner','cashier']},{id:'history',label:'📋 History',roles:['owner','cashier']},{id:'bulkwa',label:'📱 Bulk WA',roles:['owner']},{id:'delivery',label:'🚚 ສົ່ງ',roles:['owner','cashier']},{id:'report',label:'📈 ລາຍງານ',roles:['owner']},{id:'products',label:'🛒 ສິນຄ້າ',roles:['owner','cashier']},{id:'staff',label:'👥 Staff',roles:['owner']},{id:'setup',label:'⚙️ Setup',roles:['owner']}];
+function getAccessRole(role){return role==='owner'?'owner':'cashier';}
+function buildNav(){var nav=document.getElementById('nav');nav.innerHTML=TABS.map(function(t){var lk=t.roles.indexOf(getAccessRole(CU.role))===-1;return'<div class="ntab'+(lk?' locked':'')+'" id="tab-'+t.id+'" onclick="ct(\''+t.id+'\','+lk+')">'+t.label+'</div>';}).join('');}
+function ct(id,lk){if(lk){toast('🔒 Owner access only');return;}showTab(id);}
+function showTab(id){document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});document.querySelectorAll('.ntab').forEach(function(t){t.classList.remove('active');});var sec=document.getElementById('sec-'+id);var tab=document.getElementById('tab-'+id);if(sec)sec.classList.add('active');if(tab)tab.classList.add('active');if(id==='home')renderDash();if(id==='royal')renderRoyal();if(id==='standard')renderStd();if(id==='history')renderHist();if(id==='bulkwa')renderWA();if(id==='delivery'){document.getElementById('df-date').value=td();renderDelivery();}if(id==='report'){REPORT_CAT='summary';renderReport();setTimeout(function(){setReportCat('summary');},50);}if(id==='staff')renderStaff();if(id==='setup')renderSetup();if(id==='products')renderProducts();}
+function renderDash(){var d=new Date();document.getElementById('dash-date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});var royal=M.filter(function(m){return m.plan==='royal';});var std=M.filter(function(m){return m.plan==='standard';});var tt=T.filter(function(t){return t.date&&t.date.startsWith(td());});document.getElementById('stats').innerHTML='<div class="stat-card"><div class="stat-num" style="color:#5B0EA6;">'+royal.length+'</div><div class="stat-lbl">👑 Royal</div></div><div class="stat-card"><div class="stat-num">'+std.length+'</div><div class="stat-lbl">⭐ Standard</div></div><div class="stat-card"><div class="stat-num" style="color:#2D7A4F;">'+tt.length+'</div><div class="stat-lbl">Today Txns</div></div><div class="stat-card"><div class="stat-num">'+M.length+'</div><div class="stat-lbl">Total Members</div></div>';var rDue=royal.filter(function(m){if(!m.renewalDate)return false;var days=Math.ceil((new Date(m.renewalDate)-new Date())/86400000);return days<=14&&days>=0;});var rl=document.getElementById('renewals');rl.innerHTML=rDue.length?rDue.map(function(m){var days=Math.ceil((new Date(m.renewalDate)-new Date())/86400000);return'<div class="renew-warn">⚠️ <strong>'+m.fname+' '+(m.lname||'')+'</strong> — renewal in <strong>'+days+' days</strong></div>';}).join(''):'<div style="padding:12px;color:#6B5E58;font-size:13px;">✅ No renewals due soon</div>';var rt=document.getElementById('recent');rt.innerHTML=T.slice(0,5).map(txnH).join('')||'<div class="empty">No transactions yet</div>';}
+function renderRoyal(){var q=(document.getElementById('royal-search')?document.getElementById('royal-search').value:'').toLowerCase();var list=M.filter(function(m){return m.plan==='royal'&&(!q||(m.fname+' '+(m.lname||'')+' '+m.phone).toLowerCase().indexOf(q)!==-1);});document.getElementById('royal-list').innerHTML=list.length?list.map(mH).join(''):'<div class="empty"><div style="font-size:36px;">👑</div><div>No Royal members yet</div></div>';}
+function renderStd(){var q=(document.getElementById('std-search')?document.getElementById('std-search').value:'').toLowerCase();var list=M.filter(function(m){return m.plan==='standard'&&(!q||(m.fname+' '+(m.lname||'')+' '+m.phone).toLowerCase().indexOf(q)!==-1);});document.getElementById('std-list').innerHTML=list.length?list.map(mH).join(''):'<div class="empty"><div style="font-size:36px;">⭐</div><div>No Standard members yet</div></div>';}function formatLocation(m){var lookupUrl='';if(m.lat&&m.lng){lookupUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m.lat+','+m.lng);}else if(m.mapUrl&&/^https?:\/\//i.test(m.mapUrl)){lookupUrl=m.mapUrl;}else if(m.address&&/^https?:\/\//i.test(m.address)){lookupUrl=m.address;}else if(m.address){lookupUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m.address);}else return'';var label='';if(m.lat&&m.lng){label='GPS: '+parseFloat(m.lat).toFixed(4)+', '+parseFloat(m.lng).toFixed(4);}else if(m.address&&!/^https?:\/\//i.test(m.address)){label=escH(m.address);}else if(m.mapUrl){label=m.mapUrl;}else{label=lookupUrl;}return'<div style="display:flex;align-items:center;gap:8px;margin-top:8px;background:#E8F5EE;border:1px solid #A5D6A7;border-radius:10px;padding:8px 12px;">'+ '<span style="font-size:18px;">📍</span>' + '<a href="'+lookupUrl+'" target="_blank" rel="noreferrer noopener" style="flex:1;font-size:12px;color:#1565C0;font-weight:600;text-decoration:underline;line-height:1.4;">'+label+'</a>' + '<a href="'+lookupUrl+'" target="_blank" rel="noreferrer noopener" style="background:#2D7A4F;color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap;text-decoration:none;">🗺️ ເປີດ</a>' + '</div>';}
+function mH(m){var io=CU&&CU.role==='owner';var val=m.plan==='royal'?(m.balance||0).toLocaleString()+' LAK':(m.points||0)+' pts';var mTxns=T.filter(function(t){return t.memberId===m.id;});var totalSpent=mTxns.filter(function(t){return t.type==='visit';}).reduce(function(s,t){return s+(t.amount||0);},0);var totalMem=mTxns.filter(function(t){return t.type==='topup'||t.type==='join';}).reduce(function(s,t){return s+(t.amount||0);},0);return'<div class="mem-card"><div class="mem-top">'+(m.photo?'<img class="mem-photo" src="'+m.photo+'">':`<div class="mem-av ${m.plan}">`+(m.fname||'?')[0].toUpperCase()+'</div>')+'<div class="mem-info"><div class="mem-name">'+m.fname+' '+(m.lname||'')+(m.nick?' ('+m.nick+')':'')+'</div><div class="mem-sub">'+m.phone+' <span class="badge active">'+(m.status||'active')+'</span>'+(m.occupation?' · 💼 '+escH(m.occupation):'')+'</div>'+formatLocation(m)+'</div><span class="badge '+m.plan+'">'+(m.plan==='royal'?'👑 Royal':'⭐ Std')+'</span></div><div class="mem-stats"><div class="mem-stat"><div class="mem-stat-val">'+val+'</div><div class="mem-stat-lbl">'+(m.plan==='royal'?'Balance':'Points')+'</div></div><div class="mem-stat"><div class="mem-stat-val">'+(m.visits||0)+'</div><div class="mem-stat-lbl">Visits</div></div><div class="mem-stat"><div class="mem-stat-val" style="color:#E8821A;font-size:12px;">'+totalSpent.toLocaleString()+'</div><div class="mem-stat-lbl">Spent (LAK)</div></div>'+(m.plan==='royal'?'<div class="mem-stat"><div class="mem-stat-val" style="color:#5B0EA6;font-size:12px;">'+totalMem.toLocaleString()+'</div><div class="mem-stat-lbl">Membership</div></div>':'')+(m.plan==='royal'&&m.renewalDate?'<div class="mem-stat"><div class="mem-stat-val" style="font-size:10px;">'+m.renewalDate+'</div><div class="mem-stat-lbl">Renewal</div></div>':'')+'</div><div class="mem-actions"><button class="btn btn-or btn-sm" onclick="openAct(\'visit\',\''+m.id+'\')">✅ Visit</button>'+(m.plan==='royal'?'<button class="btn btn-ro btn-sm" onclick="openAct(\'topup\',\''+m.id+'\')">💰 Top Up</button>':'<button class="btn btn-gn btn-sm" onclick="openAct(\'redeem\',\''+m.id+'\')">🎁 Points</button>')+'<button class="btn btn-wa btn-sm" onclick="waS(\''+m.id+'\')">📱 WA</button><button class="btn btn-lt btn-sm" onclick="openSpend(\''+m.id+'\')">📊</button>'+(io?'<button class="btn btn-lt btn-sm" onclick="editMem(\''+m.id+'\')">✏️</button><button class="btn btn-rd btn-sm" onclick="delMem(\''+m.id+'\')">🗑️</button>':'')+'</div></div>';}
+function resetPhotoField(inp,prev,data){document.getElementById(inp).value='';document.getElementById(prev).style.display='none';document.getElementById(prev).src='';document.getElementById(data).value='';}
+function openAdd(plan){PLAN=plan||'royal';document.getElementById('mm-title').textContent='Add Member';document.getElementById('m-fn').value='';document.getElementById('m-ln').value='';document.getElementById('m-nk').value='';document.getElementById('m-ph').value='';document.getElementById('m-bd').value='';document.getElementById('m-gd').value='';document.getElementById('m-oc').value='';document.getElementById('m-addr').value='';document.getElementById('m-map-url').value='';document.getElementById('m-lat').value='';document.getElementById('m-lng').value='';document.getElementById('m-loc-preview').textContent='';document.getElementById('m-bal').value='1000000';document.getElementById('m-eid').value='';resetPhotoField('m-photo-inp','m-photo-prev','m-photo-data');resetPhotoField('m-house-inp','m-house-prev','m-house-data');setPlan(PLAN);openM('modal-member');}
+function editMem(id){var m=M.filter(function(x){return x.id===id;})[0];if(!m)return;document.getElementById('mm-title').textContent='Edit Member';document.getElementById('m-fn').value=m.fname||'';document.getElementById('m-ln').value=m.lname||'';document.getElementById('m-nk').value=m.nick||'';document.getElementById('m-ph').value=m.phone||'';document.getElementById('m-bd').value=m.birthday||'';document.getElementById('m-gd').value=m.gender||'';document.getElementById('m-oc').value=m.occupation||'';document.getElementById('m-addr').value=m.address||'';document.getElementById('m-map-url').value=m.mapUrl||'';document.getElementById('m-lat').value=m.lat||'';document.getElementById('m-lng').value=m.lng||'';document.getElementById('m-loc-preview').textContent=m.lat?'📍 GPS: '+m.lat+', '+m.lng:'';document.getElementById('m-bal').value=m.balance||0;document.getElementById('m-eid').value=m.id;var pp=document.getElementById('m-photo-prev');if(m.photo){pp.src=m.photo;pp.style.display='block';}else{pp.style.display='none';}document.getElementById('m-photo-data').value=m.photo||'';var hp=document.getElementById('m-house-prev');if(m.housePhoto){hp.src=m.housePhoto;hp.style.display='block';}else{hp.style.display='none';}document.getElementById('m-house-data').value=m.housePhoto||'';setPlan(m.plan);openM('modal-member');}
+function setPlan(p){PLAN=p;document.getElementById('opt-royal').className='radio-opt'+(p==='royal'?' sel royal':'');document.getElementById('opt-std').className='radio-opt'+(p==='standard'?' sel':'');document.getElementById('bal-group').style.display=p==='royal'?'block':'none';}
+function saveMember(){var fn=document.getElementById('m-fn').value.trim();var ph=document.getElementById('m-ph').value.trim();if(!fn||!ph){toast('⚠️ Name & phone required');return;}var eid=document.getElementById('m-eid').value;if(eid){var m=M.filter(function(x){return x.id===eid;})[0];if(m){m.fname=fn;m.lname=document.getElementById('m-ln').value.trim();m.nick=document.getElementById('m-nk').value.trim();m.phone=ph;m.birthday=document.getElementById('m-bd').value;m.gender=document.getElementById('m-gd').value;m.occupation=document.getElementById('m-oc').value.trim();m.address=document.getElementById('m-addr').value.trim();m.mapUrl=document.getElementById('m-map-url').value.trim();m.lat=document.getElementById('m-lat').value;m.lng=document.getElementById('m-lng').value;if(document.getElementById('m-photo-data').value)m.photo=document.getElementById('m-photo-data').value;if(document.getElementById('m-house-data').value)m.housePhoto=document.getElementById('m-house-data').value;if(m.plan==='royal')m.balance=parseFloat(document.getElementById('m-bal').value)||0;lg('Edited: '+fn);toast('✅ Updated!');}}else{var rd=new Date();rd.setDate(rd.getDate()+90);var nm={id:uid(),fname:fn,lname:document.getElementById('m-ln').value.trim(),nick:document.getElementById('m-nk').value.trim(),phone:ph,birthday:document.getElementById('m-bd').value,gender:document.getElementById('m-gd').value,occupation:document.getElementById('m-oc').value.trim(),address:document.getElementById('m-addr').value.trim(),mapUrl:document.getElementById('m-map-url').value.trim(),lat:document.getElementById('m-lat').value,lng:document.getElementById('m-lng').value,photo:document.getElementById('m-photo-data').value,housePhoto:document.getElementById('m-house-data').value,plan:PLAN,balance:PLAN==='royal'?(parseFloat(document.getElementById('m-bal').value)||1000000):0,points:0,status:'active',visits:0,joinDate:td(),renewalDate:PLAN==='royal'?rd.toISOString().slice(0,10):''};M.push(nm);T.unshift({id:uid(),memberId:nm.id,type:'join',amount:nm.balance,note:'Joined',date:td(),staff:CU?CU.name:'?'});lg('Added: '+fn);toast('✅ Added!');}sd();aSync();closeM('modal-member');renderRoyal();renderStd();renderDash();}
+function delMem(id){var m=M.filter(function(x){return x.id===id;})[0];if(!m)return;if(!confirm('Delete '+m.fname+'?'))return;M=M.filter(function(x){return x.id!==id;});lg('Deleted: '+m.fname);sd();aSync();renderRoyal();renderStd();renderDash();toast('🗑️ Deleted');}
+function openAct(type,id){var m=M.filter(function(x){return x.id===id;})[0];if(!m)return;var title='',body='';if(type==='visit'){title='✅ Visit — '+m.fname;body='<div class="form-group"><label class="form-label">Bill Amount (LAK)</label><input class="form-input" id="act-bill" type="number" placeholder="e.g. 80000">'+(m.plan==='royal'?'<div id="dp" style="margin-top:6px;font-size:12px;color:#2D7A4F;"></div>':'')+'</div><div class="form-group"><label class="form-label">Note</label><input class="form-input" id="act-note" placeholder="Optional"></div><button class="btn btn-or btn-full" onclick="doVisit(\''+id+'\')">✅ Confirm</button>';if(m.plan==='royal'){setTimeout(function(){var b=document.getElementById('act-bill');if(b)b.oninput=function(){var bill=parseFloat(b.value)||0;var disc=Math.round(bill*.05);var ded=Math.min(disc,m.balance||0);var dp=document.getElementById('dp');if(dp)dp.textContent='5% = '+disc.toLocaleString()+' LAK | Deducted: '+ded.toLocaleString()+' LAK';};},100);}}else if(type==='topup'){title='💰 Top Up — '+m.fname;body='<div style="text-align:center;margin-bottom:16px;"><div style="font-size:12px;color:#6B5E58;">Balance</div><div style="font-size:24px;font-weight:700;color:#5B0EA6;">'+(m.balance||0).toLocaleString()+' LAK</div></div><div class="form-group"><label class="form-label">Amount (LAK)</label><input class="form-input" id="act-amount" type="number" placeholder="1000000"></div><div class="form-group"><label class="form-label">Note</label><input class="form-input" id="act-note" placeholder="e.g. Renewal"></div><button class="btn btn-ro btn-full" onclick="doTopup(\''+id+'\')">💰 Confirm</button>';}else if(type==='redeem'){title='🎁 Redeem — '+m.fname;body='<div style="text-align:center;margin-bottom:16px;"><div style="font-size:12px;color:#6B5E58;">Points</div><div style="font-size:24px;font-weight:700;color:#E8821A;">'+(m.points||0)+' pts</div></div><div class="form-group"><label class="form-label">Points</label><input class="form-input" id="act-amount" type="number" placeholder="e.g. 50"></div><div class="form-group"><label class="form-label">Reward</label><input class="form-input" id="act-note" placeholder="e.g. Free drink"></div><button class="btn btn-gn btn-full" onclick="doRedeem(\''+id+'\')">🎁 Confirm</button>';}document.getElementById('ma-title').textContent=title;document.getElementById('ma-body').innerHTML=body;openM('modal-action');}
+function doVisit(id){var m=M.filter(function(x){return x.id===id;})[0];if(!m)return;var bill=parseFloat(document.getElementById('act-bill').value)||0;var note=document.getElementById('act-note').value||'';m.visits=(m.visits||0)+1;var tn='Visit';if(m.plan==='royal'&&bill>0){var disc=Math.round(bill*.05);var ded=Math.min(disc,m.balance||0);m.balance=(m.balance||0)-ded;tn='Visit | Bill:'+bill.toLocaleString()+' | Disc:'+ded.toLocaleString();}else if(m.plan==='standard'&&bill>0){var pts=Math.floor(bill/10000);m.points=(m.points||0)+pts;tn='Visit | +'+pts+' pts';}if(note)tn+=' | '+note;T.unshift({id:uid(),memberId:m.id,type:'visit',amount:bill,note:tn,date:td(),staff:CU?CU.name:'?'});lg('Visit: '+m.fname);sd();aSync();closeM('modal-action');renderRoyal();renderStd();renderDash();toast('✅ Visit recorded!');}
+function doTopup(id){var m=M.filter(function(x){return x.id===id;})[0];if(!m)return;var amt=parseFloat(document.getElementById('act-amount').value)||0;if(amt<=0){toast('⚠️ Enter amount');return;}var note=document.getElementById('act-note').value||'Top up';m.balance=(m.balance||0)+amt;var rd=new Date();rd.setDate(rd.getDate()+90);m.renewalDate=rd.toISOString().slice(0,10);m.status='active';T.unshift({id:uid(),memberId:m.id,type:'topup',amount:amt,note:note,date:td(),staff:CU?CU.name:'?'});lg('Top up: '+m.fname);sd();aSync();closeM('modal-action');renderRoyal();renderDash();toast('💰 Done!');}
+function doRedeem(id){var m=M.filter(function(x){return x.id===id;})[0];if(!m)return;var pts=parseInt(document.getElementById('act-amount').value)||0;if(pts<=0){toast('⚠️ Enter points');return;}if(pts>(m.points||0)){toast('❌ Not enough points');return;}var note=document.getElementById('act-note').value||'Redeem';m.points=(m.points||0)-pts;T.unshift({id:uid(),memberId:m.id,type:'redeem',amount:-pts,note:note,date:td(),staff:CU?CU.name:'?'});lg('Redeem: '+m.fname);sd();aSync();closeM('modal-action');renderStd();renderDash();toast('🎁 Done!');}
+function openSpend(id){var m=M.filter(function(x){return x.id===id;})[0];if(!m)return;var mTxns=T.filter(function(t){return t.memberId===m.id;});var visits=mTxns.filter(function(t){return t.type==='visit';});var topups=mTxns.filter(function(t){return t.type==='topup'||t.type==='join';});var totalSpent=visits.reduce(function(s,t){return s+(t.amount||0);},0);var totalMem=topups.reduce(function(s,t){return s+(t.amount||0);},0);document.getElementById('sp-title').textContent='📊 '+m.fname+' '+(m.lname||'');var html='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;"><div class="stat-card"><div class="stat-num" style="color:#E8821A;font-size:20px;">'+totalSpent.toLocaleString()+'</div><div class="stat-lbl">💰 Total Spent at MiMi (LAK)</div></div><div class="stat-card"><div class="stat-num" style="color:#5B0EA6;font-size:20px;">'+totalMem.toLocaleString()+'</div><div class="stat-lbl">🎫 Total Membership Paid (LAK)</div></div><div class="stat-card"><div class="stat-num" style="font-size:20px;">'+(m.visits||0)+'</div><div class="stat-lbl">🔁 Total Visits</div></div><div class="stat-card"><div class="stat-num" style="font-size:20px;">'+(visits.length>0?(totalSpent/visits.length).toLocaleString(undefined,{maximumFractionDigits:0}):'0')+'</div><div class="stat-lbl">📈 Avg per Visit (LAK)</div></div></div>';if(visits.length){html+='<div style="font-size:12px;font-weight:600;color:#6B5E58;margin-bottom:8px;">🍜 Visit History</div>';html+=visits.map(function(t){return'<div class="txn-item"><div class="txn-icon">✅</div><div class="txn-info"><div class="txn-name">'+(t.amount>0?t.amount.toLocaleString()+' LAK':'No bill recorded')+'</div><div class="txn-note">'+(t.note||'')+'</div></div><div class="txn-meta"><div class="txn-date">'+(t.date||'')+'</div><div style="font-size:10px;color:#A89080;">by '+(t.staff||'?')+'</div></div></div>';}).join('');}else{html+='<div class="empty" style="padding:16px;">No visits recorded yet</div>';}if(topups.length){html+='<div style="font-size:12px;font-weight:600;color:#6B5E58;margin:12px 0 8px;">💳 Membership Payments</div>';html+=topups.map(function(t){return'<div class="txn-item"><div class="txn-icon">'+(t.type==='join'?'🎉':'💰')+'</div><div class="txn-info"><div class="txn-name">'+(t.amount||0).toLocaleString()+' LAK</div><div class="txn-note">'+(t.note||'')+'</div></div><div class="txn-meta"><div class="txn-date">'+(t.date||'')+'</div></div></div>';}).join('');}document.getElementById('sp-body').innerHTML=html;openM('modal-spend');}
+function waS(id){var m=M.filter(function(x){return x.id===id;})[0];if(!m)return;var val=m.plan==='royal'?(m.balance||0).toLocaleString()+' LAK':(m.points||0)+' pts';var msg='ສະບາຍດີ '+m.fname+'! MiMi: '+val+' 🍜';window.open('https://wa.me/'+m.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');}
+function renderHist(){var show=CU&&CU.role==='owner'?T:T.filter(function(t){return t.staff===CU.name;});document.getElementById('txn-list').innerHTML=show.length?show.slice(0,100).map(txnH).join(''):'<div class="empty">No transactions yet</div>';}
+function txnH(t){var m=M.filter(function(x){return x.id===t.memberId;})[0];var icons={visit:'✅',topup:'💰',join:'🎉',redeem:'🎁'};return'<div class="txn-item"><div class="txn-icon">'+(icons[t.type]||'📌')+'</div><div class="txn-info"><div class="txn-name">'+(m?m.fname+' '+(m.lname||''):'-')+'</div><div class="txn-note">'+(t.note||'')+'</div></div><div class="txn-meta"><div class="txn-date">'+(t.date||'')+'</div><div style="font-size:10px;color:#A89080;">by '+(t.staff||'?')+'</div></div></div>';}
+function renderWA(){renderQA();document.getElementById('wa-list').innerHTML=M.map(function(m){return'<div class="wa-member"><input type="checkbox" style="width:18px;height:18px;accent-color:#E8821A;" id="wa-'+m.id+'" value="'+m.id+'"><div style="flex:1;"><div style="font-size:13px;font-weight:600;">'+m.fname+' '+(m.lname||'')+' <span class="badge '+m.plan+'">'+m.plan+'</span></div><div style="font-size:11px;color:#6B5E58;">'+m.phone+'</div></div></div>';}).join('');}
+function selAll(v){M.forEach(function(m){var cb=document.getElementById('wa-'+m.id);if(cb)cb.checked=v;});}
+function selRoyal(){M.forEach(function(m){var cb=document.getElementById('wa-'+m.id);if(cb)cb.checked=m.plan==='royal';});}
+var QA_CAT='All';
+var CAT_LIST=['All','General','Membership','Food','Promotions'];
+var CAT_ICONS={'All':'💬','General':'💬','Membership':'🎫','Food':'🍜','Promotions':'🎉'};
+function renderQACatTabs(){var el=document.getElementById('qa-cat-tabs');if(!el)return;el.innerHTML=CAT_LIST.map(function(c){var active=QA_CAT===c;return'<div onclick="setQACat(\''+c+'\')" style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid '+(active?'#E8821A':'#EDE0D8')+';background:'+(active?'#E8821A':'#fff')+';color:'+(active?'#fff':'#6B5E58')+';">'+(CAT_ICONS[c]||'')+'  '+c+'</div>';}).join('');}
+function setQACat(c){QA_CAT=c;renderQACatTabs();renderQA();}
+function renderQA(){renderQACatTabs();var el=document.getElementById('qa-list');if(!el)return;var filtered=QA_CAT==='All'?QA:QA.filter(function(x){return(x.cat||'General')===QA_CAT;});if(!filtered.length){el.innerHTML='<div class="empty" style="padding:12px;font-size:13px;">'+(QA.length?'No templates in this category.':'No quick replies yet. Press <b>+ Add</b> to create one.')+'</div>';return;}el.innerHTML=filtered.map(function(item){var catColor={'Membership':'#5B0EA6','Food':'#E8821A','Promotions':'#2D7A4F','General':'#6B5E58'}[item.cat||'General']||'#6B5E58';return'<div style="display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #EDE0D8;"><div style="flex:1;"><div style="font-size:10px;font-weight:600;color:'+catColor+';margin-bottom:2px;">'+(CAT_ICONS[item.cat||'General']||'')+'  '+(item.cat||'General')+'</div><div style="font-size:13px;font-weight:600;color:#1A1210;">'+escH(item.q)+'</div><div style="font-size:12px;color:#6B5E58;margin-top:3px;">'+escH(item.a.length>80?item.a.substring(0,80)+'…':item.a)+'</div></div><div style="display:flex;gap:4px;flex-shrink:0;"><button class="btn btn-wa btn-sm" onclick="useQA(\''+item.id+'\')">📋 Use</button><button class="btn btn-rd btn-sm" onclick="delQA(\''+item.id+'\')">🗑️</button></div></div>';}).join('');}
+function toggleAddQA(){var f=document.getElementById('qa-add-form');var show=f.style.display==='none';f.style.display=show?'block':'none';if(show){document.getElementById('qa-q').value='';document.getElementById('qa-a').value='';document.getElementById('qa-cat').value=QA_CAT!=='All'?QA_CAT:'General';document.getElementById('qa-q').focus();}}
+function addQA(){var q=document.getElementById('qa-q').value.trim();var a=document.getElementById('qa-a').value.trim();var cat=document.getElementById('qa-cat').value||'General';if(!q||!a){toast('⚠️ Fill both fields');return;}QA.push({id:uid(),cat:cat,q:q,a:a});saveQA();renderQA();toggleAddQA();toast('✅ Quick reply saved!');}
+function delQA(id){if(!confirm('Delete this quick reply?'))return;QA=QA.filter(function(x){return x.id!==id;});saveQA();renderQA();toast('🗑️ Deleted');}
+function useQA(id){var item=QA.filter(function(x){return x.id===id;})[0];if(!item)return;document.getElementById('wa-msg').value=item.a;toast('✅ Message loaded — edit if needed then send!');}
+var REPLY_MEMBER=null;
+function recentMembers(){var seen={};var recent=[];T.filter(function(t){return t.type==='visit';}).forEach(function(t){if(!seen[t.memberId]){seen[t.memberId]=true;var m=M.filter(function(x){return x.id===t.memberId;})[0];if(m)recent.push(m);}});M.forEach(function(m){if(!seen[m.id]){seen[m.id]=true;recent.push(m);}});return recent.slice(0,8);}
+function renderRecentMembers(){var el=document.getElementById('recent-members');if(!el)return;el.innerHTML=recentMembers().map(function(m){return'<div onclick="pickReplyMember(\''+m.id+'\')" style="padding:5px 10px;border-radius:20px;border:1px solid #EDE0D8;font-size:12px;font-weight:600;cursor:pointer;background:#fff;white-space:nowrap;">'+escH(m.fname+(m.lname?' '+m.lname:''))+'</div>';}).join('');}
+function analyzeReply(){var msg=document.getElementById('analyze-msg').value.trim();var res=document.getElementById('analyze-result');document.getElementById('reply-composer').style.display='none';REPLY_MEMBER=null;if(!msg){toast('⚠️ Paste a customer message first');return;}if(!QA.length){res.innerHTML='<div style="background:#FFF3E0;border-radius:10px;padding:12px;font-size:13px;color:#E65100;">💡 No templates saved yet. Add quick replies first.</div>';return;}var msgWords=msg.toLowerCase().split(/[\s,\.!?]+/).filter(function(w){return w.length>1;});var scored=QA.map(function(item){var haystack=(item.q+' '+item.a).toLowerCase().split(/[\s,\.!?]+/);var score=0;msgWords.forEach(function(w){if(haystack.some(function(kw){return kw===w||(kw.length>3&&kw.indexOf(w)!==-1)||(w.length>3&&w.indexOf(kw)!==-1);}))score++;});return{item:item,score:score};}).filter(function(x){return x.score>0;}).sort(function(a,b){return b.score-a.score;});if(!scored.length){res.innerHTML='<div style="background:#FFF3E0;border-radius:10px;padding:12px;font-size:13px;color:#E65100;">💡 No match found. Try adding a new template for this type of question.</div>';return;}res.innerHTML='<div style="font-size:12px;font-weight:600;color:#6B5E58;margin-bottom:8px;">💡 Suggested replies — pick one:</div>'+scored.slice(0,3).map(function(s,i){var catColor={'Membership':'#5B0EA6','Food':'#E8821A','Promotions':'#2D7A4F','General':'#6B5E58'}[s.item.cat||'General']||'#6B5E58';return'<div style="background:#FDF8F4;border:1px solid #EDE0D8;border-radius:10px;padding:12px;margin-bottom:8px;"><div style="font-size:10px;font-weight:600;color:'+catColor+';margin-bottom:2px;">'+(CAT_ICONS[s.item.cat||'General']||'')+' '+(s.item.cat||'General')+'</div><div style="font-size:12px;font-weight:600;color:#1A1210;margin-bottom:4px;">'+escH(s.item.q)+'</div><div style="font-size:12px;color:#1A1210;white-space:pre-wrap;margin-bottom:8px;">'+escH(s.item.a)+'</div><button class="btn btn-wa btn-sm" onclick="loadReplyComposer(\''+s.item.id+'\')">✅ Use This Reply</button></div>';}).join('');}
+function loadReplyComposer(id){var item=QA.filter(function(x){return x.id===id;})[0];if(!item)return;document.getElementById('reply-text').value=item.a;document.getElementById('reply-composer').style.display='block';document.getElementById('reply-search').value='';document.getElementById('reply-member-list').innerHTML='';document.getElementById('reply-selected').style.display='none';REPLY_MEMBER=null;renderRecentMembers();document.getElementById('reply-composer').scrollIntoView({behavior:'smooth',block:'start'});}
+function searchReplyMember(){var q=document.getElementById('reply-search').value.trim().toLowerCase();var list=document.getElementById('reply-member-list');if(!q){list.innerHTML='';return;}var results=M.filter(function(m){return(m.fname+' '+(m.lname||'')+' '+m.phone).toLowerCase().indexOf(q)!==-1;}).slice(0,6);list.innerHTML=results.length?results.map(function(m){return'<div onclick="pickReplyMember(\''+m.id+'\')" style="padding:10px 12px;border-bottom:1px solid #EDE0D8;cursor:pointer;font-size:13px;background:#fff;"><span style="font-weight:600;">'+escH(m.fname+' '+(m.lname||''))+'</span> <span class="badge '+m.plan+'">'+m.plan+'</span><br><span style="color:#6B5E58;font-size:11px;">'+escH(m.phone)+'</span></div>';}).join(''):'<div style="padding:10px;font-size:13px;color:#6B5E58;">No member found</div>';}
+function pickReplyMember(id){REPLY_MEMBER=M.filter(function(m){return m.id===id;})[0];if(!REPLY_MEMBER)return;document.getElementById('reply-member-list').innerHTML='';document.getElementById('reply-search').value='';document.getElementById('recent-members').innerHTML='';var sel=document.getElementById('reply-selected');sel.style.display='block';sel.innerHTML='✅ Sending to: <strong>'+escH(REPLY_MEMBER.fname+' '+(REPLY_MEMBER.lname||''))+'</strong> · '+escH(REPLY_MEMBER.phone)+'<span style="float:right;cursor:pointer;color:#D0021B;" onclick="clearReplyMember()">✕</span>';}
+function clearReplyMember(){REPLY_MEMBER=null;document.getElementById('reply-selected').style.display='none';renderRecentMembers();}
+function sendDirectReply(){if(!REPLY_MEMBER){toast('⚠️ Choose a customer first');return;}var msg=document.getElementById('reply-text').value.trim();if(!msg){toast('⚠️ Reply message is empty');return;}var text=msg.replace('{name}',REPLY_MEMBER.fname);window.open('https://wa.me/'+REPLY_MEMBER.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(text),'_blank');toast('📤 Opening WhatsApp...');}
+function sendBulk(){var msg=document.getElementById('wa-msg').value.trim();if(!msg){toast('⚠️ Type a message');return;}var sel=M.filter(function(m){var cb=document.getElementById('wa-'+m.id);return cb&&cb.checked;});if(!sel.length){toast('⚠️ Select members');return;}sel.forEach(function(m,i){setTimeout(function(){var text=msg.replace('{name}',m.fname);window.open('https://wa.me/'+m.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(text),'_blank');},i*800);});toast('📤 Sending to '+sel.length+'...');}
+/* ---- MAP ---- */
+function openMap(memberId){var m=M.filter(function(x){return x.id===memberId;})[0];if(!m){toast('⚠️ Member not found');return;}var mapsUrl='';if(m.lat&&m.lng){var lat=parseFloat(m.lat).toFixed(6);var lng=parseFloat(m.lng).toFixed(6);mapsUrl='https://www.google.com/maps/search/?api=1&query='+lat+'%2C'+lng;var navUrl='https://www.google.com/maps/dir/?api=1&destination='+lat+'%2C'+lng;document.getElementById('map-address').textContent=(m.address?m.address+' — ':'')+lat+', '+lng;document.getElementById('map-preview-img').src='https://staticmap.openstreetmap.de/staticmap.php?center='+lat+','+lng+'&zoom=16&size=500x220&markers='+lat+','+lng+',red-pushpin';document.getElementById('map-preview-link').href=mapsUrl;document.getElementById('map-open-link').href=mapsUrl;document.getElementById('map-nav-link').href=navUrl;}else if(m.mapUrl||m.address){mapsUrl=m.mapUrl||m.address;document.getElementById('map-address').textContent=(m.address?m.address:'')+(m.lat&&m.lng?(' — '+m.lat+','+m.lng):'');document.getElementById('map-preview-img').src='https://staticmap.openstreetmap.de/staticmap.php?center='+encodeURIComponent(m.lat||m.address)+','+encodeURIComponent(m.lng||'')+'&zoom=16&size=500x220&markers='+(m.lat||'')+','+(m.lng||'')+',red-pushpin';document.getElementById('map-preview-link').href=mapsUrl;document.getElementById('map-open-link').href=mapsUrl;document.getElementById('map-nav-link').href=mapsUrl;}else{toast('⚠️ ລູກຄ້ານີ້ບໍ່ມີຂໍ້ມູນ GPS/URL');return;}document.getElementById('map-title').textContent='📍 '+m.fname+' '+(m.lname||'');document.getElementById('map-wa-link').href='https://wa.me/'+(m.phone||'').replace(/\D/g,'');openM('modal-map');}
+/* ---- IMAGE HELPERS ---- */
+function previewPhoto(inpId,prevId,dataId){var f=document.getElementById(inpId).files[0];if(!f)return;var r=new FileReader();r.onload=function(e){var img=new Image();img.onload=function(){var maxW=400,maxH=400;var w=img.width,h=img.height;if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}if(h>maxH){w=Math.round(w*maxH/h);h=maxH;}var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);var data=c.toDataURL('image/jpeg',0.6);document.getElementById(dataId).value=data;var prev=document.getElementById(prevId);prev.src=data;prev.style.display='block';};img.src=e.target.result;};r.readAsDataURL(f);}
+function getMyLocation(){if(!navigator.geolocation){toast('⚠️ ບ໋ໄດ້ຮັບຮອງ GPS');return;}toast('📍 ກຳລັງຫາທີ່ຕັ້ງ...');navigator.geolocation.getCurrentPosition(function(p){var lat=p.coords.latitude.toFixed(6);var lng=p.coords.longitude.toFixed(6);document.getElementById('m-lat').value=lat;document.getElementById('m-lng').value=lng;var mapsUrl='https://www.google.com/maps?q='+lat+','+lng;document.getElementById('m-map-url').value=mapsUrl;document.getElementById('m-addr').value=mapsUrl;document.getElementById('m-loc-preview').textContent='✅ GPS: '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4);toast('✅ ໄດ້ທີ່ຕັ້ງແລ້ວ!');},function(error){var msg='❌ ບໍ່ສາມາດຫາທີ່ຕັ້ງໄດ້';if(error.code===1){msg='❌ ການໃຫ້ສິດໃຊ້ GPS ຖືກປະຕິເສດ. ກວດເບິ່ງການຕັ້ງຄ່າລະບົບ.';}else if(error.code===2){msg='❌ ບໍ່ສາມາດກວດສອບສະຖານທີ່ໄດ້ (Network ຫຼື GPS ບໍ່ສາມາດເຊື່ອມໄດ້).';}else if(error.code===3){msg='❌ ຫ້ອງເວລາໝົດ. ພາຍໃນປາຍຍອດກວດສອບອີກ.';}else if(error.code===0){msg='❌ ມີຂໍ້ຜິດພາດທົ່ວໄປ. ກະລຸນາລອງອີກຄັ້ງ.';}if(window.location.protocol!=='https:'&&window.location.protocol!=='file:'){msg+=' (ຈຳເປັນຕ້ອງໃຊ້ HTTPS ຫຼື localhost)';}toast(msg);});}
+function applyMapUrl(){var url=document.getElementById('m-map-url').value.trim();if(!url){toast('⚠️ ກອບ URL ກ່ອນ');return;}var lat=null,lng=null;var atMatch=url.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);if(atMatch){lat=atMatch[1];lng=atMatch[2];}else{var qMatch=url.match(/[?&]q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);if(qMatch){lat=qMatch[1];lng=qMatch[2];}else{var llMatch=url.match(/[?&](ll|center)=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);if(llMatch){lat=llMatch[2];lng=llMatch[3];}else{var dMatch=url.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);if(dMatch){lat=dMatch[1];lng=dMatch[2];}}}}if(lat&&lng){document.getElementById('m-lat').value=parseFloat(lat).toFixed(6);document.getElementById('m-lng').value=parseFloat(lng).toFixed(6);document.getElementById('m-addr').value='https://www.google.com/maps?q='+lat+','+lng;document.getElementById('m-loc-preview').textContent='✅ Map URL ✔ '+lat+','+lng;document.getElementById('m-map-url').value=url;toast('✅ ຕັ້ງຄ່າສໍາເລັດ');}else{document.getElementById('m-map-url').value=url;document.getElementById('m-lat').value='';document.getElementById('m-lng').value='';document.getElementById('m-loc-preview').textContent='✅ URL stored (no lat/lng parsed)';toast('⚠️ URL saved but no numeric coordinates found');}}
+/* ---- DELIVERY ---- */
+var ORDER_MEMBER=null;
+function openNewOrder(){ORDER_MEMBER=null;document.getElementById('mo-title').textContent='🚚 ສ້າງອໍເດີສົ່ງ';document.getElementById('mo-search').value='';document.getElementById('mo-member-list').style.display='none';document.getElementById('mo-member-sel').style.display='none';document.getElementById('mo-items').value='';document.getElementById('mo-total').value='';document.getElementById('mo-cash').value='';document.getElementById('mo-transfer').value='';document.getElementById('mo-addr').value='';document.getElementById('mo-note').value='';document.getElementById('mo-eid').value='';document.getElementById('mo-member-id').value='';document.getElementById('mo-split-check').textContent='';resetPhotoField('mo-proof-inp','mo-proof-prev','mo-proof-data');setPayMode('cash');openM('modal-order');}
+function searchOrderMember(){var q=document.getElementById('mo-search').value.trim().toLowerCase();var list=document.getElementById('mo-member-list');if(!q){list.style.display='none';return;}var res=M.filter(function(m){return(m.fname+' '+(m.lname||'')+' '+m.phone).toLowerCase().indexOf(q)!==-1;}).slice(0,6);list.style.display='block';list.innerHTML=res.length?res.map(function(m){return'<div onclick="pickOrderMember(\''+m.id+'\')" style="padding:10px 12px;border-bottom:1px solid #EDE0D8;cursor:pointer;font-size:13px;"><strong>'+escH(m.fname+' '+(m.lname||''))+'</strong> <span class="badge '+m.plan+'">'+m.plan+'</span><br><span style="color:#6B5E58;font-size:11px;">'+escH(m.phone)+'</span>'+(m.address?'<br><span style="color:#2D7A4F;font-size:11px;">📍 '+escH(m.address)+'</span>':'')+'</div>';}).join(''):'<div style="padding:10px;color:#6B5E58;font-size:13px;">ບໍ່ພົບ</div>';}
+function pickOrderMember(id){ORDER_MEMBER=M.filter(function(m){return m.id===id;})[0];if(!ORDER_MEMBER)return;document.getElementById('mo-member-list').style.display='none';document.getElementById('mo-search').value='';document.getElementById('mo-member-id').value=id;var sel=document.getElementById('mo-member-sel');sel.style.display='block';sel.innerHTML=(ORDER_MEMBER.photo?'<img src="'+ORDER_MEMBER.photo+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle;">':'')+'<strong>'+escH(ORDER_MEMBER.fname+' '+(ORDER_MEMBER.lname||''))+'</strong> · '+escH(ORDER_MEMBER.phone)+(ORDER_MEMBER.address?'<br>📍 '+escH(ORDER_MEMBER.address):'')+(ORDER_MEMBER.lat?'  <span onclick="openMap(\''+ORDER_MEMBER.id+'\')" style="color:#1565C0;cursor:pointer;font-size:12px;font-weight:600;">🗺️ ເບິ່ງແຜນທີ</span>':'')+'<span style="float:right;cursor:pointer;color:#D0021B;" onclick="clearOrderMember()">✕</span>';if(ORDER_MEMBER.address)document.getElementById('mo-addr').value=ORDER_MEMBER.address;}
+function clearOrderMember(){ORDER_MEMBER=null;document.getElementById('mo-member-sel').style.display='none';document.getElementById('mo-member-id').value='';}
+function setPayMode(m){document.getElementById('mo-pay-mode').value=m;['cash','transfer','split'].forEach(function(x){document.getElementById('pay-'+x+'-opt').className='radio-opt'+(m===x?' sel':'');});document.getElementById('pay-split-fields').style.display=m==='split'?'block':'none';}
+function calcOrderSplit(){var total=parseFloat(document.getElementById('mo-total').value)||0;var cash=parseFloat(document.getElementById('mo-cash').value)||0;var transfer=parseFloat(document.getElementById('mo-transfer').value)||0;var sum=cash+transfer;var el=document.getElementById('mo-split-check');if(!total)return;var diff=total-sum;if(diff===0)el.innerHTML='<span style="color:#2D7A4F;">✅ ລວມຄົບ '+total.toLocaleString()+' LAK</span>';else if(diff>0)el.innerHTML='<span style="color:#E65100;">⚠️ ຍັງຂາດ '+diff.toLocaleString()+' LAK</span>';else el.innerHTML='<span style="color:#D0021B;">❌ ເກີນ '+Math.abs(diff).toLocaleString()+' LAK</span>';}
+function saveOrder(){var mid=document.getElementById('mo-member-id').value;if(!mid){toast('⚠️ ເລືອກລູກຄ້າກ່ອນ');return;}var total=parseFloat(document.getElementById('mo-total').value)||0;if(!total){toast('⚠️ ໃສ່ລາຄາລວມ');return;}var mode=document.getElementById('mo-pay-mode').value;var cash=mode==='cash'?total:(mode==='transfer'?0:(parseFloat(document.getElementById('mo-cash').value)||0));var transfer=mode==='transfer'?total:(mode==='cash'?0:(parseFloat(document.getElementById('mo-transfer').value)||0));if(mode==='split'&&Math.round(cash+transfer)!==Math.round(total)){toast('⚠️ ຈຳນວນເງິນບໍ່ຄົບ');return;}var eid=document.getElementById('mo-eid').value;var order={id:eid||uid(),memberId:mid,items:document.getElementById('mo-items').value.trim(),total:total,cash:cash,transfer:transfer,payMode:mode,proof:document.getElementById('mo-proof-data').value,address:document.getElementById('mo-addr').value.trim(),note:document.getElementById('mo-note').value.trim(),status:eid?undefined:'pending',date:td(),time:new Date().toTimeString().slice(0,5),staff:CU?CU.name:'?'};if(eid){var ex=DEL.filter(function(x){return x.id===eid;})[0];if(ex){order.status=ex.status;Object.assign(ex,order);}}else{DEL.unshift(order);}saveDEL();closeM('modal-order');renderDelivery();toast('✅ ບັນທຶກແລ້ວ!');}
+function updateOrderStatus(id,status){var o=DEL.filter(function(x){return x.id===id;})[0];if(!o)return;o.status=status;if(status==='delivered'){o.deliveredDate=td();o.deliveredBy=CU?CU.name:'?';}saveDEL();renderDelivery();toast('✅ ອັບເດດສະຖານະແລ້ວ');}
+function editOrder(id){var o=DEL.filter(function(x){return x.id===id;})[0];if(!o)return;ORDER_MEMBER=M.filter(function(m){return m.id===o.memberId;})[0];document.getElementById('mo-title').textContent='✏️ ແກ້ໄຂອໍເດີ';document.getElementById('mo-eid').value=o.id;document.getElementById('mo-member-id').value=o.memberId;document.getElementById('mo-items').value=o.items||'';document.getElementById('mo-total').value=o.total||'';document.getElementById('mo-addr').value=o.address||'';document.getElementById('mo-note').value=o.note||'';setPayMode(o.payMode||'cash');if(o.payMode==='split'){document.getElementById('mo-cash').value=o.cash||'';document.getElementById('mo-transfer').value=o.transfer||'';}if(o.proof){document.getElementById('mo-proof-data').value=o.proof;var pp=document.getElementById('mo-proof-prev');pp.src=o.proof;pp.style.display='block';}var sel=document.getElementById('mo-member-sel');if(ORDER_MEMBER){sel.style.display='block';sel.innerHTML='<strong>'+escH(ORDER_MEMBER.fname+' '+(ORDER_MEMBER.lname||''))+'</strong> · '+escH(ORDER_MEMBER.phone)+'<span style="float:right;cursor:pointer;color:#D0021B;" onclick="clearOrderMember()">✕</span>';}openM('modal-order');}
+function delOrder(id){if(!confirm('ລຶບອໍເດີນີ້?'))return;DEL=DEL.filter(function(x){return x.id!==id;});saveDEL();renderDelivery();toast('🗑️ ລຶບແລ້ວ');}
+function renderDelivery(){var status=document.getElementById('df-status').value;var date=document.getElementById('df-date').value;var q=document.getElementById('df-search').value.toLowerCase();var list=DEL.filter(function(o){if(status&&o.status!==status)return false;if(date&&o.date!==date)return false;if(q){var m=M.filter(function(x){return x.id===o.memberId;})[0];if(!m||(m.fname+' '+(m.lname||'')+' '+m.phone).toLowerCase().indexOf(q)===-1)return false;}return true;});var totCash=list.filter(function(o){return o.status!=='cancelled';}).reduce(function(s,o){return s+(o.cash||0);},0);var totTransfer=list.filter(function(o){return o.status!=='cancelled';}).reduce(function(s,o){return s+(o.transfer||0);},0);var totAll=totCash+totTransfer;document.getElementById('del-summary').innerHTML='<div class="stat-card"><div class="stat-num" style="font-size:20px;color:#E8821A;">'+list.length+'</div><div class="stat-lbl">ອໍເດີທັງໝົດ</div></div><div class="stat-card"><div class="stat-num" style="font-size:16px;color:#2D7A4F;">'+totCash.toLocaleString()+'</div><div class="stat-lbl">💵 ສົດ (LAK)</div></div><div class="stat-card"><div class="stat-num" style="font-size:16px;color:#1565C0;">'+totTransfer.toLocaleString()+'</div><div class="stat-lbl">📲 ໂອນ (LAK)</div></div>';var stLbl={pending:'⏳ ລໍຖ້າ',delivering:'🛵 ກຳລັງສົ່ງ',delivered:'✅ ສົ່ງແລ້ວ',cancelled:'❌ ຍົກເລີກ'};document.getElementById('del-list').innerHTML=list.length?list.map(function(o){var m=M.filter(function(x){return x.id===o.memberId;})[0];var mName=m?m.fname+' '+(m.lname||''):'-';var mPhone=m?m.phone:'';return'<div class="del-card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">'+(m&&m.photo?'<img src="'+m.photo+'" style="width:38px;height:38px;border-radius:50%;object-fit:cover;">':'<div style="width:38px;height:38px;border-radius:50%;background:#E8821A;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">'+(mName[0]||'?')+'</div>')+'<div style="flex:1;"><div style="font-size:14px;font-weight:600;">'+escH(mName)+'</div><div style="font-size:11px;color:#6B5E58;">'+escH(mPhone)+' · '+o.date+' '+o.time+'</div>'+(o.address?'<div style="font-size:11px;color:#2D7A4F;">📍 '+escH(o.address)+(m&&m.lat?' <span onclick="openMap(\''+m.id+'\')" style="color:#1565C0;cursor:pointer;">🗺️</span>':'')+'</div>':'')+'</div><span class="del-status '+o.status+'">'+(stLbl[o.status]||o.status)+'</span></div>'+(o.items?'<div style="font-size:12px;color:#1A1210;margin-bottom:8px;">📦 '+escH(o.items)+'</div>':'')+'<div style="display:flex;gap:12px;font-size:13px;font-weight:600;margin-bottom:8px;"><span>💰 '+o.total.toLocaleString()+' LAK</span><span style="color:#2D7A4F;">💵 '+((o.cash||0)).toLocaleString()+'</span><span style="color:#1565C0;">📲 '+((o.transfer||0)).toLocaleString()+'</span></div>'+(o.proof?'<img src="'+o.proof+'" onclick="window.open(this.src)" class="proof-thumb" title="ຄລິກເພື່ອຂະຫຍາຍ">':'')+(o.note?'<div style="font-size:12px;color:#6B5E58;margin-top:6px;">📝 '+escH(o.note)+'</div>':'')+'<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">'+(o.status==='pending'?'<button class="btn btn-or btn-sm" onclick="updateOrderStatus(\''+o.id+'\',\'delivering\')">🛵 ກຳລັງສົ່ງ</button>':'')+(o.status==='delivering'?'<button class="btn btn-gn btn-sm" onclick="updateOrderStatus(\''+o.id+'\',\'delivered\')">✅ ສົ່ງແລ້ວ</button>':'')+(o.status!=='delivered'&&o.status!=='cancelled'?'<button class="btn btn-lt btn-sm" onclick="editOrder(\''+o.id+'\')">✏️</button><button class="btn btn-rd btn-sm" onclick="updateOrderStatus(\''+o.id+'\',\'cancelled\')">❌</button>':'')+'<button class="btn btn-rd btn-sm" onclick="delOrder(\''+o.id+'\')">🗑️</button></div></div>';}).join(''):'<div class="empty">ບໍ່ມີອໍເດີ</div>';}
+function openDailyReport(){document.getElementById('dr-date').value=td();renderDailyReport();openM('modal-daily');}
+function renderDailyReport(){var date=document.getElementById('dr-date').value;var list=DEL.filter(function(o){return o.date===date&&o.status!=='cancelled';});var cash=list.reduce(function(s,o){return s+(o.cash||0);},0);var transfer=list.reduce(function(s,o){return s+(o.transfer||0);},0);var stLbl={pending:'⏳ ລໍຖ້າ',delivering:'🛵 ກຳລັງສົ່ງ',delivered:'✅ ສົ່ງແລ້ວ',cancelled:'❌ ຍົກເລີກ'};document.getElementById('dr-body').innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;"><div class="stat-card"><div class="stat-num" style="font-size:20px;">'+list.length+'</div><div class="stat-lbl">ອໍເດີ</div></div><div class="stat-card"><div class="stat-num" style="font-size:16px;color:#2D7A4F;">'+cash.toLocaleString()+'</div><div class="stat-lbl">💵 ສົດ</div></div><div class="stat-card"><div class="stat-num" style="font-size:16px;color:#1565C0;">'+transfer.toLocaleString()+'</div><div class="stat-lbl">📲 ໂອນ</div></div></div><div style="background:#FDF8F4;border-radius:10px;padding:12px;margin-bottom:12px;text-align:center;"><div style="font-size:13px;color:#6B5E58;">ລວມທັງໝົດ</div><div style="font-size:24px;font-weight:700;color:#E8821A;">'+(cash+transfer).toLocaleString()+' LAK</div></div>'+(list.length?'<table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:#FDF8F4;"><th style="padding:8px;text-align:left;">ລູກຄ້າ</th><th style="padding:8px;">ລາຍການ</th><th style="padding:8px;text-align:right;">ລວມ</th><th style="padding:8px;">ສະຖານະ</th></tr></thead><tbody>'+list.map(function(o){var m=M.filter(function(x){return x.id===o.memberId;})[0];return'<tr style="border-bottom:1px solid #EDE0D8;"><td style="padding:8px;">'+escH(m?m.fname+' '+(m.lname||''):'-')+'<br><span style="color:#6B5E58;">'+o.time+'</span></td><td style="padding:8px;color:#6B5E58;">'+escH(o.items||'-')+'</td><td style="padding:8px;text-align:right;font-weight:700;">'+o.total.toLocaleString()+'</td><td style="padding:8px;">'+(stLbl[o.status]||o.status)+'</td></tr>';}).join('')+'</tbody></table>':'<div class="empty" style="padding:20px;">ບໍ່ມີອໍເດີວັນນີ້</div>');}
+function calcAge(bd){if(!bd)return'-';var diff=new Date()-new Date(bd);return Math.floor(diff/31557600000);}
+function clearReportFilters(){document.getElementById('rf-plan').value='';['rf-g-m','rf-g-f','rf-g-o'].forEach(function(id){var el=document.getElementById(id);if(el)el.checked=false;});var from=document.getElementById('rf-from');if(from)from.value='';var to=document.getElementById('rf-to');if(to)to.value='';var vis=document.getElementById('rf-visits');if(vis)vis.value='';var srt=document.getElementById('rf-sort');if(srt)srt.value='joinDate';var sch=document.getElementById('rf-search');if(sch)sch.value='';renderReport();}
+var REPORT_CAT='summary';
+function setReportCat(cat){REPORT_CAT=cat;document.querySelectorAll('[id^="rcat-"]').forEach(function(el){el.style.border='1px solid #EDE0D8';el.style.background='#fff';});var sel=document.getElementById('rcat-'+cat);if(sel){sel.style.border='2px solid #E8821A';sel.style.background='#FFF8F0';}renderReport();}
+function renderReport(){var el=document.getElementById('report-content');if(!el)return;if(REPORT_CAT==='summary')renderReportSummary();else if(REPORT_CAT==='members')renderReportMembers();else if(REPORT_CAT==='revenue')renderReportRevenue();else if(REPORT_CAT==='delivery')renderReportDelivery();else if(REPORT_CAT==='products')renderReportProducts();else if(REPORT_CAT==='staff')renderReportStaff();}
+function renderReportSummary(){var royal=M.filter(function(m){return m.plan==='royal';});var std=M.filter(function(m){return m.plan==='standard';});var visits=T.filter(function(t){return t.type==='visit';});var totalSpent=visits.reduce(function(s,t){return s+(t.amount||0);},0);var todayV=visits.filter(function(t){return t.date===td();});var todaySpent=todayV.reduce(function(s,t){return s+(t.amount||0);},0);var topups=T.filter(function(t){return t.type==='topup';});var totalTopup=topups.reduce(function(s,t){return s+(t.amount||0);},0);var delDone=DEL.filter(function(o){return o.status==='delivered';});var delRev=delDone.reduce(function(s,o){return s+(o.total||0);},0);var topSpenders=M.map(function(m){var sp=T.filter(function(t){return t.memberId===m.id&&t.type==='visit';}).reduce(function(s,t){return s+(t.amount||0);},0);return{m:m,spent:sp};}).sort(function(a,b){return b.spent-a.spent;}).slice(0,5);document.getElementById('report-content').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;"><div class="stat-card"><div class="stat-num" style="color:#5B0EA6;">'+royal.length+'</div><div class="stat-lbl">👑 Royal Members</div></div><div class="stat-card"><div class="stat-num">'+std.length+'</div><div class="stat-lbl">⭐ Standard Members</div></div><div class="stat-card" style="grid-column:span 2;background:#FFF8F0;border:1px solid #E8821A;"><div class="stat-num" style="color:#E8821A;font-size:20px;">'+totalSpent.toLocaleString()+' LAK</div><div class="stat-lbl">💰 ຍອດໃຊ້ຈ່າຍລວມທັງໝົດ</div></div><div class="stat-card" style="background:#E8F5EE;border:1px solid #2D7A4F;"><div class="stat-num" style="color:#2D7A4F;font-size:18px;">'+todaySpent.toLocaleString()+'</div><div class="stat-lbl">🍜 ຍອດວັນນີ້ (LAK)</div></div><div class="stat-card" style="background:#F3E8FF;border:1px solid #5B0EA6;"><div class="stat-num" style="color:#5B0EA6;font-size:18px;">'+totalTopup.toLocaleString()+'</div><div class="stat-lbl">💳 ລວມ Top-Up (LAK)</div></div><div class="stat-card"><div class="stat-num">'+visits.length+'</div><div class="stat-lbl">🔁 ຢ້ຽມຢາມລວມ</div></div><div class="stat-card" style="background:#E3F2FD;border:1px solid #1565C0;"><div class="stat-num" style="color:#1565C0;font-size:18px;">'+delRev.toLocaleString()+'</div><div class="stat-lbl">🚚 ລາຍຮັບການສົ່ງ (LAK)</div></div></div><div class="card"><div class="card-title">🏆 Top 5 ລູກຄ້າ (ຍອດໃຊ້ຈ່າຍ)</div>'+topSpenders.map(function(x,i){return'<div class="txn-item"><div class="txn-icon" style="background:#FFF8F0;font-size:16px;font-weight:700;color:#E8821A;">'+(i+1)+'</div><div class="txn-info"><div class="txn-name">'+escH(x.m.fname+' '+(x.m.lname||''))+'</div><div class="txn-note">'+(x.m.visits||0)+' ຄັ້ງ · <span class="badge '+x.m.plan+'">'+x.m.plan+'</span></div></div><div class="txn-meta"><div style="font-weight:700;color:#E8821A;">'+x.spent.toLocaleString()+' LAK</div></div></div>';}).join('')+'</div>';}
+function renderReportMembers(){document.getElementById('report-content').innerHTML='<div class="card"><div class="card-title">🔎 ຕົວກອງ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><div><label class="form-label">ແຜນ</label><select class="form-select" id="rf-plan" onchange="renderReportMemberTable()"><option value="">ທັງໝົດ</option><option value="royal">👑 Royal</option><option value="standard">⭐ Standard</option></select></div><div><label class="form-label">ລຽງຕາມ</label><select class="form-select" id="rf-sort" onchange="renderReportMemberTable()"><option value="joinDate">ວັນທີສະໝັກ</option><option value="visits">ຈຳນວນຢ້ຽມຢາມ</option><option value="spent">ຍອດໃຊ້ຈ່າຍ</option><option value="name">ຊື່</option></select></div><div><label class="form-label">ຈາກວັນທີ</label><input class="form-input" id="rf-from" type="date" onchange="renderReportMemberTable()"></div><div><label class="form-label">ຫາວັນທີ</label><input class="form-input" id="rf-to" type="date" onchange="renderReportMemberTable()"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><div><label class="form-label">ເພດ</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;"><label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;"><input type="checkbox" id="rf-g-m" value="ຊາຍ" onchange="renderReportMemberTable()"> 👨 ຊາຍ</label><label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;"><input type="checkbox" id="rf-g-f" value="ຍິງ" onchange="renderReportMemberTable()"> 👩 ຍິງ</label><label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;"><input type="checkbox" id="rf-g-o" value="ອື່ນໆ" onchange="renderReportMemberTable()"> 🧑 ອື່ນໆ</label></div></div><div><label class="form-label">ຢ້ຽມຢາມຕ່ຳສຸດ</label><input class="form-input" id="rf-visits" type="number" min="0" placeholder="0" onchange="renderReportMemberTable()"></div></div><input class="form-input" id="rf-search" placeholder="🔍 ຄົ້ນຫາຊື່ / ເບີໂທ..." oninput="renderReportMemberTable()" style="margin-bottom:6px;"><button class="btn btn-lt btn-sm" onclick="clearReportFilters()" style="margin-top:4px;">↺ ລ້າງຕົວກອງ</button></div><div class="card" id="report-summary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div><div class="card" style="padding:0;overflow:hidden;"><div id="report-table" style="overflow-x:auto;"></div></div>';renderReportMemberTable();}
+function renderReportMemberTable(){var planEl=document.getElementById('rf-plan');var sortEl=document.getElementById('rf-sort');var fromEl=document.getElementById('rf-from');var toEl=document.getElementById('rf-to');var visEl=document.getElementById('rf-visits');var schEl=document.getElementById('rf-search');var plan=planEl?planEl.value:'';var sort=sortEl?sortEl.value:'joinDate';var from=fromEl?fromEl.value:'';var to=toEl?toEl.value:'';var minV=parseInt(visEl?visEl.value:0)||0;var q=schEl?schEl.value.toLowerCase():'';var gChecked=['rf-g-m','rf-g-f','rf-g-o'].filter(function(id){var el=document.getElementById(id);return el&&el.checked;}).map(function(id){return document.getElementById(id).value;});var list=M.filter(function(m){if(plan&&m.plan!==plan)return false;if(gChecked.length&&gChecked.indexOf(m.gender||'')===-1)return false;if(from&&m.joinDate&&m.joinDate<from)return false;if(to&&m.joinDate&&m.joinDate>to)return false;if((m.visits||0)<minV)return false;if(q&&(m.fname+' '+(m.lname||'')+' '+m.phone).toLowerCase().indexOf(q)===-1)return false;return true;});list=list.slice().sort(function(a,b){if(sort==='visits')return(b.visits||0)-(a.visits||0);if(sort==='spent'){var sa=T.filter(function(t){return t.memberId===a.id&&t.type==='visit';}).reduce(function(s,t){return s+(t.amount||0);},0);var sb=T.filter(function(t){return t.memberId===b.id&&t.type==='visit';}).reduce(function(s,t){return s+(t.amount||0);},0);return sb-sa;}if(sort==='name')return(a.fname||'').localeCompare(b.fname||'');return(b.joinDate||'').localeCompare(a.joinDate||'');});var totalSpentAll=0;var rows=list.map(function(m){var mTxns=T.filter(function(t){return t.memberId===m.id&&t.type==='visit';});var spent=mTxns.reduce(function(s,t){return s+(t.amount||0);},0);totalSpentAll+=spent;var lastVisit=mTxns.length?mTxns[0].date:'-';var age=calcAge(m.birthday);return'<tr style="border-bottom:1px solid #EDE0D8;font-size:12px;"><td style="padding:10px 8px;font-weight:600;">'+escH(m.fname+' '+(m.lname||''))+(m.nick?'<br><span style="color:#A89080;font-weight:400;">('+escH(m.nick)+')</span>':'')+'</td><td style="padding:10px 8px;">'+escH(m.phone)+'</td><td style="padding:10px 8px;text-align:center;">'+(m.gender||'-')+'</td><td style="padding:10px 8px;text-align:center;">'+age+'</td><td style="padding:10px 8px;text-align:center;"><span class="badge '+m.plan+'">'+(m.plan==='royal'?'👑 Royal':'⭐ Std')+'</span></td><td style="padding:10px 8px;">'+(m.occupation||'-')+'</td><td style="padding:10px 8px;text-align:center;">'+(m.joinDate||'-')+'</td><td style="padding:10px 8px;text-align:center;font-weight:700;color:#E8821A;">'+(m.visits||0)+'</td><td style="padding:10px 8px;text-align:right;font-weight:700;color:#E8821A;">'+spent.toLocaleString()+'</td><td style="padding:10px 8px;text-align:center;color:#6B5E58;">'+lastVisit+'</td><td style="padding:10px 8px;text-align:center;"><button class="btn btn-lt btn-sm" onclick="openSpend(\''+m.id+'\')">📊</button></td></tr>';}).join('');var sumEl=document.getElementById('report-summary');if(sumEl)sumEl.innerHTML='<div class="stat-card"><div class="stat-num" style="font-size:22px;">'+list.length+'</div><div class="stat-lbl">ສະມາຊິກ</div></div><div class="stat-card"><div class="stat-num" style="font-size:18px;color:#E8821A;">'+list.reduce(function(s,m){return s+(m.visits||0);},0)+'</div><div class="stat-lbl">ຢ້ຽມຢາມລວມ</div></div><div class="stat-card"><div class="stat-num" style="font-size:16px;color:#2D7A4F;">'+totalSpentAll.toLocaleString()+'</div><div class="stat-lbl">ໃຊ້ຈ່າຍ(LAK)</div></div>';var tblEl=document.getElementById('report-table');if(tblEl)tblEl.innerHTML=list.length?'<table style="width:100%;border-collapse:collapse;min-width:700px;"><thead><tr style="background:#FDF8F4;font-size:11px;color:#6B5E58;text-transform:uppercase;"><th style="padding:10px 8px;text-align:left;">ຊື່</th><th style="padding:10px 8px;text-align:left;">ເບີໂທ</th><th style="padding:10px 8px;">ເພດ</th><th style="padding:10px 8px;">ອາຍຸ</th><th style="padding:10px 8px;">ແຜນ</th><th style="padding:10px 8px;text-align:left;">ອາຊີບ</th><th style="padding:10px 8px;">ວັນທີສະໝັກ</th><th style="padding:10px 8px;">ຢ້ຽມຢາມ</th><th style="padding:10px 8px;text-align:right;">ໃຊ້ຈ່າຍ(LAK)</th><th style="padding:10px 8px;">ຢ້ຽມລ່າສຸດ</th><th style="padding:10px 8px;"></th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="empty" style="padding:30px;">ບໍ່ພົບຂໍ້ມູນ</div>';}
+function renderReportRevenue(){var grouped={};T.filter(function(t){return t.type==='visit'&&t.date;}).forEach(function(t){if(!grouped[t.date])grouped[t.date]=0;grouped[t.date]+=(t.amount||0);});var topups=T.filter(function(t){return t.type==='topup'&&t.date;});var tupGrouped={};topups.forEach(function(t){if(!tupGrouped[t.date])tupGrouped[t.date]=0;tupGrouped[t.date]+=(t.amount||0);});var dates=Object.keys(grouped).sort().reverse().slice(0,30);var totalAll=Object.values(grouped).reduce(function(s,v){return s+v;},0);var totalTop=topups.reduce(function(s,t){return s+(t.amount||0);},0);var rows=dates.map(function(d){return'<tr style="border-bottom:1px solid #EDE0D8;font-size:13px;"><td style="padding:10px 8px;">'+d+'</td><td style="padding:10px 8px;text-align:right;font-weight:700;color:#E8821A;">'+grouped[d].toLocaleString()+' LAK</td><td style="padding:10px 8px;text-align:right;color:#5B0EA6;">'+(tupGrouped[d]||0).toLocaleString()+' LAK</td></tr>';}).join('');document.getElementById('report-content').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;"><div class="stat-card" style="grid-column:span 2;background:#FFF8F0;border:1px solid #E8821A;"><div class="stat-num" style="color:#E8821A;font-size:20px;">'+totalAll.toLocaleString()+' LAK</div><div class="stat-lbl">💰 ລາຍຮັບລວມ (ຈາກການມາຮ້ານ)</div></div><div class="stat-card"><div class="stat-num" style="color:#5B0EA6;font-size:18px;">'+totalTop.toLocaleString()+'</div><div class="stat-lbl">💳 ລວມ Top-Up / ຄ່າສະມາຊິກ</div></div><div class="stat-card"><div class="stat-num" style="color:#1565C0;font-size:18px;">'+DEL.filter(function(o){return o.status==="delivered";}).reduce(function(s,o){return s+(o.total||0);},0).toLocaleString()+'</div><div class="stat-lbl">🚚 ລາຍຮັບການສົ່ງ</div></div></div><div class="card" style="padding:0;overflow:hidden;"><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#FDF8F4;font-size:11px;color:#6B5E58;"><th style="padding:10px 8px;text-align:left;">ວັນທີ</th><th style="padding:10px 8px;text-align:right;">💰 ລາຍຮັບຮ້ານ (LAK)</th><th style="padding:10px 8px;text-align:right;">💳 Top-Up (LAK)</th></tr></thead><tbody>'+rows+'</tbody></table></div>';}
+function renderReportDelivery(){var done=DEL.filter(function(o){return o.status==='delivered';});var pending=DEL.filter(function(o){return o.status==='pending';});var delivering=DEL.filter(function(o){return o.status==='delivering';});var cancelled=DEL.filter(function(o){return o.status==='cancelled';});var totalRev=done.reduce(function(s,o){return s+(o.total||0);},0);var rows=DEL.slice(0,50).map(function(o){var m=M.filter(function(x){return x.id===o.memberId;})[0];var stC={pending:'#E65100',delivering:'#1565C0',delivered:'#2D7A4F',cancelled:'#D0021B'};return'<tr style="border-bottom:1px solid #EDE0D8;font-size:12px;"><td style="padding:10px 8px;font-weight:600;">'+escH(m?m.fname+' '+(m.lname||''):'-')+'</td><td style="padding:10px 8px;text-align:right;font-weight:700;color:#E8821A;">'+(o.total||0).toLocaleString()+' LAK</td><td style="padding:10px 8px;"><span style="color:'+stC[o.status]+';font-weight:600;">'+o.status+'</span></td><td style="padding:10px 8px;color:#6B5E58;">'+o.date+'</td><td style="padding:10px 8px;color:#6B5E58;">'+escH(o.staff||'-')+'</td></tr>';}).join('');document.getElementById('report-content').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;"><div class="stat-card"><div class="stat-num" style="color:#2D7A4F;">'+done.length+'</div><div class="stat-lbl">✅ ສົ່ງແລ້ວ</div></div><div class="stat-card"><div class="stat-num" style="color:#1565C0;">'+delivering.length+'</div><div class="stat-lbl">🛵 ກຳລັງສົ່ງ</div></div><div class="stat-card"><div class="stat-num" style="color:#E65100;">'+pending.length+'</div><div class="stat-lbl">⏳ ລໍຖ້າ</div></div><div class="stat-card"><div class="stat-num" style="color:#D0021B;">'+cancelled.length+'</div><div class="stat-lbl">❌ ຍົກເລີກ</div></div><div class="stat-card" style="grid-column:span 2;background:#E8F5EE;border:1px solid #2D7A4F;"><div class="stat-num" style="color:#2D7A4F;font-size:20px;">'+totalRev.toLocaleString()+' LAK</div><div class="stat-lbl">💰 ລາຍຮັບການສົ່ງລວມ</div></div></div><div class="card" style="padding:0;overflow:hidden;"><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#FDF8F4;font-size:11px;color:#6B5E58;"><th style="padding:10px 8px;text-align:left;">ລູກຄ້າ</th><th style="padding:10px 8px;text-align:right;">ລາຄາ</th><th style="padding:10px 8px;">ສະຖານະ</th><th style="padding:10px 8px;">ວັນທີ</th><th style="padding:10px 8px;">ສ້າງໂດຍ</th></tr></thead><tbody>'+rows+'</tbody></table></div>';}
+function renderReportProducts(){var active=PROD.filter(function(p){return p.status==='active';});var inactive=PROD.filter(function(p){return p.status==='inactive';});var lowStock=PROD.filter(function(p){return p.type==='product'&&(p.stock||0)<=5;});var totalStock=PROD.filter(function(p){return p.type==='product';}).reduce(function(s,p){return s+(p.stock||0);},0);var rows=PROD.map(function(p){var profit=(p.salePrice||0)-(p.costPrice||0);return'<tr style="border-bottom:1px solid #EDE0D8;font-size:12px;"><td style="padding:10px 8px;font-weight:600;">'+escH(p.name)+'</td><td style="padding:10px 8px;font-family:monospace;">'+escH(p.code)+'</td><td style="padding:10px 8px;">'+escH(p.category||'-')+'</td><td style="padding:10px 8px;text-align:center;"><span style="color:'+(p.stock<=5&&p.type==="product"?'#D0021B':'#2D7A4F')+';font-weight:700;">'+(p.type==='service'?'-':(p.stock||0))+'</span></td><td style="padding:10px 8px;text-align:right;">'+(p.costPrice||0).toLocaleString()+'</td><td style="padding:10px 8px;text-align:right;color:#E8821A;font-weight:700;">'+(p.salePrice||0).toLocaleString()+'</td><td style="padding:10px 8px;text-align:right;color:#2D7A4F;">'+profit.toLocaleString()+'</td><td style="padding:10px 8px;"><span style="color:'+(p.status==='active'?'#2D7A4F':'#D0021B')+';font-weight:600;">'+(p.status==='active'?'✅':'❌')+'</span></td></tr>';}).join('');document.getElementById('report-content').innerHTML='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;"><div class="stat-card"><div class="stat-num" style="color:#E8821A;">'+PROD.length+'</div><div class="stat-lbl">📦 ທັງໝົດ</div></div><div class="stat-card"><div class="stat-num" style="color:#2D7A4F;">'+active.length+'</div><div class="stat-lbl">✅ ໃຊ້ງານ</div></div><div class="stat-card"><div class="stat-num" style="color:#D0021B;">'+lowStock.length+'</div><div class="stat-lbl">⚠️ ໃກ້ໝົດ</div></div><div class="stat-card"><div class="stat-num" style="color:#1565C0;">'+totalStock+'</div><div class="stat-lbl">📊 Stock ລວມ</div></div></div><div class="card" style="padding:0;overflow:hidden;"><table style="width:100%;border-collapse:collapse;min-width:600px;"><thead><tr style="background:#FDF8F4;font-size:11px;color:#6B5E58;text-transform:uppercase;"><th style="padding:10px 8px;text-align:left;">ຊື່</th><th style="padding:10px 8px;">ລະຫັດ</th><th style="padding:10px 8px;">ໝວດ</th><th style="padding:10px 8px;">Stock</th><th style="padding:10px 8px;text-align:right;">ຕົ້ນທຶນ</th><th style="padding:10px 8px;text-align:right;">ລາຄາຂາຍ</th><th style="padding:10px 8px;text-align:right;">ກຳໄລ</th><th style="padding:10px 8px;">ສະຖານະ</th></tr></thead><tbody>'+rows+'</tbody></table></div>';}
+function renderReportStaff(){var staffTxns=S.map(function(s){var txns=T.filter(function(t){return t.staff===s.name;});var visits=txns.filter(function(t){return t.type==='visit';});var spent=visits.reduce(function(sum,t){return sum+(t.amount||0);},0);var logs=L.filter(function(l){return l.staff===s.name;});return{s:s,txns:txns.length,visits:visits.length,spent:spent,logs:logs.length};});document.getElementById('report-content').innerHTML='<div class="card"><div class="card-title">👤 ສະຫຼຸບກິດຈະກຳພະນັກງານ</div>'+staffTxns.map(function(x){return'<div class="staff-item"><div class="staff-av '+(x.s.role==="owner"?'owner':'')+'">'+(x.s.name||'?')[0].toUpperCase()+'</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">'+(x.s.emoji||'')+' '+x.s.name+' <span style="font-size:11px;color:#6B5E58;">— '+getRoleLabel(x.s.role)+'</span></div><div style="display:flex;gap:12px;margin-top:4px;font-size:12px;"><span>🔁 Txn: <b>'+x.txns+'</b></span><span>✅ Visits: <b>'+x.visits+'</b></span><span style="color:#E8821A;">💰 <b>'+x.spent.toLocaleString()+' LAK</b></span><span style="color:#6B5E58;">📋 Logs: <b>'+x.logs+'</b></span></div></div></div>';}).join('')+'</div><div class="card"><div class="card-title">📋 ບັນທຶກກິດຈະກຳ (ລ່າສຸດ 50)</div>'+L.slice(0,50).map(function(l){return'<div class="log-item"><div class="log-action">'+l.action+'</div><div class="log-meta">by '+l.staff+' — '+l.time+'</div></div>';}).join('')+'</div>';}
+function renderStaff(){document.getElementById('staff-list').innerHTML=S.map(function(s){return'<div class="staff-item"><div class="staff-av '+(s.role==='owner'?'owner':'')+'">'+(s.name||'?')[0].toUpperCase()+'</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">'+(s.emoji||'')+' '+s.name+'</div><div style="font-size:11px;color:#6B5E58;">'+(s.role==='owner'?'👑 ':'')+getRoleLabel(s.role)+'</div></div><div style="display:flex;gap:6px;"><button class="btn btn-lt btn-sm" onclick="editStaff(\''+s.id+'\')">✏️</button>'+(s.id!==CU.id?'<button class="btn btn-rd btn-sm" onclick="delStaff(\''+s.id+'\')">🗑️</button>':'')+'</div></div>';}).join('');document.getElementById('act-log').innerHTML=L.slice(0,50).map(function(l){return'<div class="log-item"><div class="log-action">'+l.action+'</div><div class="log-meta">by '+l.staff+' — '+l.time+'</div></div>';}).join('')||'<div class="empty" style="padding:16px;">No activity yet</div>';}
+function openAddStaff(){document.getElementById('ms-title').textContent='Add Staff';document.getElementById('s-nm').value='';document.getElementById('s-pn').value='';document.getElementById('s-eid').value='';document.getElementById('role-add-form').style.display='none';populateRoleSelect();document.getElementById('s-rl').value='cashier';openM('modal-staff');}
+function editStaff(id){var s=S.filter(function(x){return x.id===id;})[0];if(!s)return;document.getElementById('ms-title').textContent='Edit Staff';document.getElementById('s-nm').value=s.name||'';document.getElementById('s-pn').value=s.pin||'';document.getElementById('s-eid').value=s.id;document.getElementById('role-add-form').style.display='none';populateRoleSelect();document.getElementById('s-rl').value=s.role||'cashier';openM('modal-staff');}
+function saveStaff(){var nm=document.getElementById('s-nm').value.trim();var rl=document.getElementById('s-rl').value;var pn=document.getElementById('s-pn').value.trim();if(!nm||pn.length!==4){toast('⚠️ Name & 4-digit PIN required');return;}var roleEmojis={owner:'👑',cashier:'😊',waiter:'🍽️',delivery:'🛵',manager:'📋'};var emoji=roleEmojis[rl]||'😊';var eid=document.getElementById('s-eid').value;if(eid){var s=S.filter(function(x){return x.id===eid;})[0];if(s){s.name=nm;s.role=rl;s.pin=pn;s.emoji=emoji;}toast('✅ Updated!');}else{S.push({id:uid(),name:nm,role:rl,pin:pn,emoji:emoji});toast('✅ Added!');}sd();closeM('modal-staff');renderStaff();initLogin();}
+function delStaff(id){var s=S.filter(function(x){return x.id===id;})[0];if(!s)return;if(!confirm('Remove '+s.name+'?'))return;S=S.filter(function(x){return x.id!==id;});sd();renderStaff();initLogin();toast('🗑️ Removed');}
+function renderSetup(){var cb=document.getElementById('conn-bar');var key=getSyncKey();cb.innerHTML=(URL2&&key)?'<div class="conn-bar ok">☁️ Connected ✅</div>':'<div class="conn-bar none">⚠️ Not connected yet</div>';if(URL2)document.getElementById('sheet-url').value=URL2;if(key)document.getElementById('sheet-key').value=key;var royal=M.filter(function(m){return m.plan==='royal';});var std=M.filter(function(m){return m.plan==='standard';});var totalVisits=M.reduce(function(s,m){return s+(m.visits||0);},0);var visits=T.filter(function(t){return t.type==='visit';});var totalSpent=visits.reduce(function(s,t){return s+(t.amount||0);},0);var todaySpent=visits.filter(function(t){return t.date&&t.date.startsWith(td());}).reduce(function(s,t){return s+(t.amount||0);},0);var topups=T.filter(function(t){return t.type==='topup';});var totalTopup=topups.reduce(function(s,t){return s+(t.amount||0);},0);var fmt=function(n){return n.toLocaleString();};document.getElementById('setup-totals').innerHTML='<div class="stat-card"><div class="stat-num" style="color:#5B0EA6;font-size:20px;">'+royal.length+'</div><div class="stat-lbl">👑 Royal Members</div></div><div class="stat-card"><div class="stat-num" style="font-size:20px;">'+std.length+'</div><div class="stat-lbl">⭐ Standard Members</div></div><div class="stat-card" style="grid-column:span 2;background:#FFF8F0;border:1px solid #E8821A;"><div class="stat-num" style="color:#E8821A;font-size:18px;">'+fmt(totalSpent)+' LAK</div><div class="stat-lbl">💰 Total Customers Spent (All Time)</div></div><div class="stat-card" style="grid-column:span 2;background:#E8F5EE;border:1px solid #2D7A4F;"><div class="stat-num" style="color:#2D7A4F;font-size:18px;">'+fmt(todaySpent)+' LAK</div><div class="stat-lbl">🍜 Today\'s Total Spending</div></div><div class="stat-card"><div class="stat-num" style="font-size:20px;">'+fmt(totalVisits)+'</div><div class="stat-lbl">🔁 Total Visits</div></div><div class="stat-card"><div class="stat-num" style="color:#5B0EA6;font-size:20px;">'+fmt(totalTopup)+'</div><div class="stat-lbl">💳 Total Top-Ups</div></div>';}
+function testConn(){var url=document.getElementById('sheet-url').value.trim();var key=document.getElementById('sheet-key').value.trim();if(!url){toast('⚠️ Paste URL');return;}if(!key){toast('⚠️ ໃສ່ລະຫັດລັບ');return;}toast('Testing...');fetch(url+'?action=getAll&key='+encodeURIComponent(key)).then(function(r){return r.json();}).then(function(d){if(d.error)toast('❌ '+d.error);else toast(d.members!==undefined?'✅ Connected!':'❌ Failed');}).catch(function(){toast('❌ Cannot connect');});}
+function saveConn(){var url=document.getElementById('sheet-url').value.trim();var key=document.getElementById('sheet-key').value.trim();if(!url){toast('⚠️ Paste URL');return;}if(!key){toast('⚠️ ໃສ່ລະຫັດລັບ');return;}URL2=url;localStorage.setItem('mm_url',url);localStorage.setItem('mm_sync_key',key);setSS('ok','Connected');toast('✅ Connected!');syncSheets();renderSetup();}
+function syncSheets(){var key=getSyncKey();if(!URL2||!key)return;setSS('ok','Syncing...');fetch(URL2,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'saveAll',key:key,members:M,txns:T,del:DEL,prod:PROD,staff:S,qa:QA,logs:L})}).then(function(r){return r.json();}).then(function(d){if(d.error){setSS('','❌ Wrong key');}else{setSS('ok','✅ Synced');}}).catch(function(){setSS('','Offline');});}
+function aSync(){if(URL2)syncSheets();}
+function syncNow(){syncSheets();toast('🔄 Syncing...');}
+function exportData(){var csv='Name,Phone,Plan,Balance/Points,Visits,Join Date\n';M.forEach(function(m){csv+=m.fname+' '+(m.lname||'')+','+m.phone+','+m.plan+','+(m.plan==='royal'?(m.balance||0):(m.points||0))+','+(m.visits||0)+','+m.joinDate+'\n';});var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='MiMi_'+td()+'.csv';a.click();toast('📊 Exported!');}
+function clearAll(){if(!confirm('Clear ALL data?'))return;M=[];T=[];L=[];sd();renderDash();toast('🗑️ Cleared.');}
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(function(bg){bg.addEventListener('click',function(e){if(e.target===bg)bg.classList.remove('open');});});
+/* ---- ROLES ---- */
+var STAFF_ROLES=JSON.parse(localStorage.getItem('mm_roles')||'null')||['owner','cashier'];
+function saveRoles(){localStorage.setItem('mm_roles',JSON.stringify(STAFF_ROLES));}
+function getRoleLabel(role){return role?role.charAt(0).toUpperCase()+role.slice(1):'-';}
+function populateRoleSelect(){var el=document.getElementById('s-rl');if(!el)return;var cur=el.value;el.innerHTML=STAFF_ROLES.map(function(r){return'<option value="'+escH(r)+'">'+getRoleLabel(r)+'</option>';}).join('');if(cur)el.value=cur;}
+function toggleAddRole(){var d=document.getElementById('role-add-form');var show=d.style.display==='none'||d.style.display==='';d.style.display=show?'block':'none';if(show)document.getElementById('s-newrole').focus();}
+function addRole(){var v=document.getElementById('s-newrole').value.trim().toLowerCase();if(!v){toast('⚠️ ໃສ່ຊື່ຕຳແໜ່ງ');return;}if(STAFF_ROLES.indexOf(v)!==-1){toast('⚠️ ມີຕຳແໜ່ງນີ້ແລ້ວ');return;}STAFF_ROLES.push(v);saveRoles();populateRoleSelect();document.getElementById('s-rl').value=v;document.getElementById('s-newrole').value='';document.getElementById('role-add-form').style.display='none';toast('✅ ເພີ່ມຕຳແໜ່ງ: '+getRoleLabel(v));}
+/* ---- PRODUCTS ---- */
+var PROD=JSON.parse(localStorage.getItem('mm_prod')||'[]');
+var PROD_CATS=JSON.parse(localStorage.getItem('mm_prod_cats')||'["ອາຫານ","ເຄື່ອງດື່ມ","ສະມາຊິກ","ບໍລິການ","ອື່ນໆ"]');
+function savePROD(){localStorage.setItem('mm_prod',JSON.stringify(PROD));localStorage.setItem('mm_prod_cats',JSON.stringify(PROD_CATS));}
+function populateProdCatFilter(){var el=document.getElementById('pf-cat');if(!el)return;var cur=el.value;el.innerHTML='<option value="">ທັງໝົດ</option>'+PROD_CATS.map(function(c){return'<option value="'+escH(c)+'"'+(cur===c?' selected':'')+'>'+escH(c)+'</option>';}).join('');}
+function populateProdCatSelect(){var el=document.getElementById('p-cat');if(!el)return;var cur=el.value;el.innerHTML=PROD_CATS.map(function(c){return'<option value="'+escH(c)+'">'+escH(c)+'</option>';}).join('');if(cur)el.value=cur;}
+function toggleAddProdCat(){var d=document.getElementById('prod-cat-add');var show=d.style.display==='none'||d.style.display==='';d.style.display=show?'block':'none';if(show)document.getElementById('p-newcat').focus();}
+function addProdCat(){var v=document.getElementById('p-newcat').value.trim();if(!v){toast('⚠️ ໃສ່ຊື່ໝວດ');return;}if(PROD_CATS.indexOf(v)!==-1){toast('⚠️ ມີໝວດນີ້ແລ້ວ');return;}PROD_CATS.push(v);savePROD();populateProdCatSelect();populateProdCatFilter();document.getElementById('p-cat').value=v;document.getElementById('p-newcat').value='';document.getElementById('prod-cat-add').style.display='none';toast('✅ ເພີ່ມໝວດແລ້ວ!');}
+function openAddProduct(){document.getElementById('mp-title').textContent='ເພີ່ມສິນຄ້າ';document.getElementById('p-code').value='';document.getElementById('p-name').value='';document.getElementById('p-type').value='product';document.getElementById('p-unit').value='ຊິ້ນ';document.getElementById('p-stock').value='0';document.getElementById('p-cost').value='';document.getElementById('p-price').value='';document.getElementById('p-desc').value='';document.getElementById('p-status').value='active';document.getElementById('p-eid').value='';resetPhotoField('p-photo-inp','p-photo-prev','p-photo-data');populateProdCatSelect();document.getElementById('prod-cat-add').style.display='none';openM('modal-product');}
+function editProduct(id){var p=PROD.filter(function(x){return x.id===id;})[0];if(!p)return;document.getElementById('mp-title').textContent='ແກ້ໄຂສິນຄ້າ';document.getElementById('p-code').value=p.code||'';document.getElementById('p-name').value=p.name||'';document.getElementById('p-type').value=p.type||'product';document.getElementById('p-unit').value=p.unit||'ຊິ້ນ';document.getElementById('p-stock').value=p.stock||0;document.getElementById('p-cost').value=p.costPrice||'';document.getElementById('p-price').value=p.salePrice||'';document.getElementById('p-desc').value=p.description||'';document.getElementById('p-status').value=p.status||'active';document.getElementById('p-eid').value=p.id;populateProdCatSelect();document.getElementById('p-cat').value=p.category||'';var pp=document.getElementById('p-photo-prev');if(p.photo){pp.src=p.photo;pp.style.display='block';}else{pp.style.display='none';}document.getElementById('p-photo-data').value=p.photo||'';document.getElementById('prod-cat-add').style.display='none';openM('modal-product');}
+function saveProduct(){var code=document.getElementById('p-code').value.trim();var name=document.getElementById('p-name').value.trim();if(!code||!name){toast('⚠️ ລະຫັດ ແລະ ຊື່ຈຳເປັນ');return;}var eid=document.getElementById('p-eid').value;if(eid){var p=PROD.filter(function(x){return x.id===eid;})[0];if(p){p.code=code;p.name=name;p.category=document.getElementById('p-cat').value;p.type=document.getElementById('p-type').value;p.unit=document.getElementById('p-unit').value;p.stock=parseInt(document.getElementById('p-stock').value)||0;p.costPrice=parseFloat(document.getElementById('p-cost').value)||0;p.salePrice=parseFloat(document.getElementById('p-price').value)||0;p.description=document.getElementById('p-desc').value.trim();p.status=document.getElementById('p-status').value;if(document.getElementById('p-photo-data').value)p.photo=document.getElementById('p-photo-data').value;lg('Edited product: '+name);toast('✅ ອັບເດດແລ້ວ!');}}else{if(PROD.some(function(x){return x.code===code;})){toast('❌ ລະຫັດນີ້ມີແລ້ວ');return;}PROD.push({id:uid(),code:code,name:name,category:document.getElementById('p-cat').value,type:document.getElementById('p-type').value,unit:document.getElementById('p-unit').value,stock:parseInt(document.getElementById('p-stock').value)||0,costPrice:parseFloat(document.getElementById('p-cost').value)||0,salePrice:parseFloat(document.getElementById('p-price').value)||0,description:document.getElementById('p-desc').value.trim(),photo:document.getElementById('p-photo-data').value,status:document.getElementById('p-status').value,addedDate:td(),addedBy:CU?CU.name:'?'});lg('Added product: '+name);toast('✅ ເພີ່ມແລ້ວ!');}savePROD();closeM('modal-product');renderProducts();}
+function delProduct(id){var p=PROD.filter(function(x){return x.id===id;})[0];if(!p)return;if(!confirm('ລຶບ '+p.name+'?'))return;PROD=PROD.filter(function(x){return x.id!==id;});savePROD();renderProducts();toast('🗑️ ລຶບແລ້ວ');}
+function adjustStock(id){var p=PROD.filter(function(x){return x.id===id;})[0];if(!p||p.type!=='product')return;var amt=prompt('ປ່ຽນ Stock — '+p.name+'\nStock ປັດຈຸບັນ: '+(p.stock||0)+'\n\nໃສ່ຕົວເລກ (+ ເພີ່ມ / - ຫຼຸດ):');if(amt===null||amt==='')return;var n=parseInt(amt);if(isNaN(n)){toast('⚠️ ໃສ່ຕົວເລກ');return;}p.stock=Math.max(0,(p.stock||0)+n);savePROD();renderProducts();lg((n>=0?'Stock +'+n:' Stock '+n)+' — '+p.name);toast('✅ Stock: '+(p.stock)+' '+p.unit);}
+function renderProducts(){populateProdCatFilter();var cat=document.getElementById('pf-cat')?document.getElementById('pf-cat').value:'';var type=document.getElementById('pf-type')?document.getElementById('pf-type').value:'';var q=document.getElementById('pf-search')?document.getElementById('pf-search').value.toLowerCase():'';var list=PROD.filter(function(p){if(cat&&p.category!==cat)return false;if(type&&p.type!==type)return false;if(q&&(p.name+' '+p.code+' '+(p.description||'')).toLowerCase().indexOf(q)===-1)return false;return true;});var totProd=PROD.filter(function(p){return p.type==='product';}).length;var totSvc=PROD.filter(function(p){return p.type==='service';}).length;var totStock=PROD.filter(function(p){return p.type==='product';}).reduce(function(s,p){return s+(p.stock||0);},0);var sumEl=document.getElementById('prod-summary');if(sumEl)sumEl.innerHTML='<div class="stat-card"><div class="stat-num" style="font-size:22px;color:#E8821A;">'+totProd+'</div><div class="stat-lbl">📦 ສິນຄ້າ</div></div><div class="stat-card"><div class="stat-num" style="font-size:22px;color:#5B0EA6;">'+totSvc+'</div><div class="stat-lbl">🛠️ ບໍລິການ</div></div><div class="stat-card"><div class="stat-num" style="font-size:22px;color:#2D7A4F;">'+totStock+'</div><div class="stat-lbl">📊 Stock ລວມ</div></div>';var listEl=document.getElementById('prod-list');if(!listEl)return;var io=CU&&CU.role==='owner';listEl.innerHTML=list.length?list.map(function(p){var profit=(p.salePrice&&p.costPrice)?(p.salePrice-p.costPrice):0;return'<div class="prod-card"><div style="display:flex;align-items:flex-start;gap:12px;">'+(p.photo?'<img class="prod-img" src="'+p.photo+'">'  :'<div class="prod-img-ph">'+(p.type==='service'?'🛠️':'📦')+'</div>')+'<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;"><span style="font-size:15px;font-weight:700;">'+escH(p.name)+'</span><span class="cat-pill">'+escH(p.category||'-')+'</span><span style="font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;background:'+(p.status==='active'?'#E8F5EE':'#FFF0F0')+';color:'+(p.status==='active'?'#2D7A4F':'#D0021B')+';">'+(p.status==='active'?'✅ ໃຊ້ງານ':'❌ ປິດ')+'</span></div><div style="font-size:11px;color:#6B5E58;margin-bottom:6px;">🏷️ '+escH(p.code)+'&nbsp;·&nbsp;'+(p.type==='service'?'🛠️ ບໍລິການ':'📦 ສິນຄ້າ')+'&nbsp;·&nbsp;ຫົວໜ່ວຍ: <b>'+escH(p.unit)+'</b>'+(p.type==='product'?'&nbsp;·&nbsp;Stock: <b style="color:'+(p.stock<=5?'#D0021B':'#2D7A4F')+'">'+(p.stock||0)+'</b>':'')+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-bottom:6px;"><span>💸 ຕົ້ນທຶນ: <b>'+(p.costPrice||0).toLocaleString()+' LAK</b></span><span style="color:#E8821A;">💰 ຂາຍ: <b>'+(p.salePrice||0).toLocaleString()+' LAK</b></span>'+(profit>0?'<span style="color:#2D7A4F;">📈 ກຳໄລ: <b>'+profit.toLocaleString()+' LAK</b></span>':'')+'</div>'+(p.description?'<div style="font-size:12px;color:#6B5E58;margin-bottom:4px;">'+escH(p.description)+'</div>':'')+'</div></div><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">'+(io?'<button class="btn btn-lt btn-sm" onclick="editProduct(\''+p.id+'\')">✏️ ແກ້ໄຂ</button>'+(p.type==='product'?'<button class="btn btn-lt btn-sm" onclick="adjustStock(\''+p.id+'\')">📦 Stock</button>':'')+'<button class="btn btn-rd btn-sm" onclick="delProduct(\''+p.id+'\')">🗑️</button>':'')+'</div></div>';}).join(''):'<div class="empty"><div style="font-size:36px;">📦</div><div>ຍັງບໍ່ມີສິນຄ້າ. ກົດ <b>+ ເພີ່ມ</b> ເພື່ອເລີ່ມ.</div></div>';}
+initLogin();
+</script>
+</body>
+</html>
